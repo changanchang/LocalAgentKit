@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>LocalAgentKit · 本地工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i="skip">跳到主要内容</a>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a href="#main" class="brand" aria-label="LocalAgentKit">
+        <svg class="logomark" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#193c31"/>
+          <path d="M9 10h5v12h12v5H9z" fill="#d8f5a2"/>
+          <path d="M18 10h9v9h-4v-5h-5z" fill="#fff"/>
+        </svg>
+        <span>LocalAgentKit</span>
+      </a>
+      <div class="bar-right">
+        <span class="local-mark"><span aria-hidden="true">⌁</span> <span data-i="local">本机工作区</span></span>
+        <div class="locale" role="group" aria-label="Language / 语言">
+          <button type="button" id="zh" lang="zh-CN" aria-pressed="true">中文</button>
+          <button type="button" id="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <div class="eyebrow"><span class="line"></span><span data-i="eyebrow">本地网关 / 管理控制台</span></div>
+        <div class="hero-heading"><h1 id="page-title" data-i="title">本地 Agent 工作台</h1><span class="mode-badge"><span class="dot"></span><span id="mode-label">模拟模式</span></span></div>
+        <p data-i="lead">发现本机候选 Agent，通过模拟模型验证应用接入流程。</p>
+      </div>
+      <div class="route" aria-hidden="true">
+        <div class="diagram"><span class="node"><i></i><i></i></span><b></b><span class="node hub">L</span><b></b><span class="node end">◇</span></div>
+        <div class="route-caption"><span data-i="application">应用</span><span>LocalAgentKit</span><span id="route-destination">模拟 Agent</span></div>
+      </div>
+    </section>
+
+    <section class="connection panel" aria-labelledby="connect-title">
+      <div class="connection-info">
+        <div class="kicker"><span class="step">01</span><span data-i="connection">连接</span></div>
+        <h2 id="connect-title" data-i="unlock">连接本地服务</h2>
+        <p data-i="keyHelp" id="key-help">输入本机服务的访问密钥。不要填厂商的 API Key；密钥仅在本页使用。</p>
+      </div>
+      <div class="connection-controls">
+        <div class="field-header">
+          <label for="key" data-i="localKey">本机管理员密钥</label>
+          <span class="pill" id="connection-state"><span class="dot"></span><span id="state-label" data-i="offline">未连接</span></span>
+        </div>
+        <form id="connect-form" autocomplete="off">
+          <input id="key" type="password" data-ph="keyPlaceholder" placeholder="粘贴本机管理员密钥" aria-describedby="key-help" required autocomplete="off" spellcheck="false" autocapitalize="off">
+          <button id="load" type="submit" class="primary" data-i="connect">连接并发现</button>
+          <button id="disconnect" class="secondary" type="button" data-i="disconnect" hidden>断开</button>
+        </form>
+        <p id="connection-message" class="feedback" aria-live="polite" role="status"></p>
+      </div>
+    </section>
+
+    <section class="integration" aria-labelledby="params-title">
+      <div class="integration-heading">
+        <h2 id="params-title" data-i="parameters">连接应用</h2>
+        <p data-i="integrationGuide">在支持自定义 OpenAI 接口的应用中填写以下参数。</p>
+      </div>
+      <div class="details">
+        <div class="detail"><p data-i="baseLabel">服务地址 / Base URL</p><div class="value-row"><code id="base-url" dir="ltr"></code><button type="button" class="copy" id="copy-base" data-i="copy" disabled>复制</button></div></div>
+        <div class="detail"><p id="model-label" data-i="selectedModel">当前试用模型 ID</p><div class="value-row"><code id="current-model" dir="ltr">—</code><button type="button" class="copy" id="copy-model" data-i="copy" disabled>复制</button></div></div>
+        <div class="detail key-detail"><p data-i="appKey">API Key（应用密钥）</p><strong data-i="appKeyValue">在下方生成独立应用密钥</strong></div>
+      </div>
+      <p class="security-tip"><span class="shield" aria-hidden="true">◎</span><span id="security-tip-text" data-i="securityTip">仅限本机 127.0.0.1。请只填写到受信任的本机应用，网页跨域默认关闭；可信本机浏览器应用需配置来源白名单，并使用独立应用密钥。勿共享管理员密钥。</span></p>
+      <p class="origin-summary" id="origin-summary" hidden><span data-i="originLabel">本机浏览器应用</span><strong id="origin-count"></strong><span data-i="originGuide">在服务配置中管理，管理台不展示具体来源。</span></p>
+    </section>
+    <p id="copy-feedback" class="sr" role="status" aria-live="polite"></p>
+    <details class="panel client-keys" id="client-keys">
+      <summary>
+        <div class="client-summary-text">
+          <h2 data-i="clientTitle">应用密钥</h2>
+          <p data-i="clientIntro">为各应用生成独立、单模型、限时访问密钥。不要将管理员密钥交给应用。</p>
+        </div>
+        <span class="client-summary-arrow" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="client-body">
+        <p id="client-offline" class="client-guide" data-i="clientConnectFirst">请先连接管理员密钥，再选择应用需要的模型。</p>
+        <form id="client-create-form">
+          <div class="client-fields">
+            <div><label for="client-model" data-i="clientChoose">应用绑定模型</label><select id="client-model" required disabled></select></div>
+            <div><label for="client-ttl" data-i="clientTtl">有效期</label><select id="client-ttl" disabled>
+              <option value="3600" data-i="clientHour">1 小时</option><option value="86400" data-i="clientDay" selected>24 小时</option><option value="604800" data-i="clientWeek">7 天</option>
+            </select></div>
+            <button class="primary" id="client-create" type="submit" disabled data-i="clientCreate">生成应用密钥</button>
+          </div>
+          <p class="client-guide" data-i="clientScope">请手动选择模型。生成密钥不发起推理；使用该密钥的应用可访问选定模型，直到过期或撤销。</p>
+          <details class="client-policy" id="client-policy" hidden>
+            <summary><span data-i="policyTitle">高级设置 · 本机调用限额</span><span class="policy-indicator" id="policy-indicator" data-i="policyDefault">使用默认限额</span></summary>
+            <div class="client-policy-body">
+              <label class="client-policy-toggle" for="client-policy-enabled"><input id="client-policy-enabled" type="checkbox" disabled><span data-i="policyEnable">自定义此应用的本机限额</span></label>
+              <p class="client-guide" data-i="policyHelp">只限制本机网关接收的请求，与会员权益、厂商积分或费用无关。不开启则使用服务默认设置。</p>
+              <div class="client-policy-fields">
+                <div class="policy-note-field"><label for="policy-label" data-i="clientPolicyLabel">应用备注（可选）</label><input id="policy-label" type="text" maxlength="48" data-ph="policyLabelPlaceholder" placeholder="例：本地写作工具" autocomplete="off" spellcheck="false" disabled><p class="client-guide" data-i="policyLabelHelp">最多 48 字符，不要填写账户、密钥或其他隐私信息。</p></div>
+                <div><label for="policy-concurrent" data-i="policyConcurrent">并发请求上限</label><input id="policy-concurrent" type="number" min="1" max="8" step="1" value="2" required disabled></div>
+                <div><label for="policy-rate" data-i="policyRate">每分钟请求上限</label><input id="policy-rate" type="number" min="1" max="120" step="1" value="60" required disabled></div>
+                <div><label for="policy-total" data-i="policyTotal">总请求上限（可选）</label><input id="policy-total" type="number" min="1" max="10000" step="1" data-ph="policyUnlimited" placeholder="留空不设上限" disabled></div>
+                <div><label for="policy-tokens" data-i="policyTokens">单次输出 token 上限（可选）</label><input id="policy-tokens" type="number" min="1" max="65536" step="1" data-ph="policyUnlimited" placeholder="留空不设上限" disabled></div>
+              </div>
+            </div>
+          </details>
+          <p class="local-warning" id="client-local-warning" data-i="clientLocalWarning" hidden>该模型为显式启用的本地推理模型；拿到密钥的应用可以运行实际本机推理，占用 CPU、GPU 和内存。</p>
+        </form>
+        <section class="client-issued" id="client-issued" aria-labelledby="client-issued-heading" hidden>
+          <h3 id="client-issued-heading" data-i="clientIssued">新应用密钥（仅本次显示）</h3>
+          <p class="client-guide" data-i="clientSecretNote">请复制到受信任的本机应用，不要分享。列表无法再次取得明文；断开、退出或清除即从本页移除。</p>
+          <div class="client-secret-row">
+            <code id="client-secret" dir="ltr"></code>
+            <button type="button" class="copy" id="client-copy-key" data-i="clientCopyKey">复制密钥</button>
+            <button type="button" class="copy" id="client-hide-key" data-i="clientHideKey">隐藏</button>
+          </div>
+          <div class="client-issued-info">
+            <div><span data-i="clientBound">绑定模型 ID</span><code id="client-issued-model" dir="ltr"></code><button type="button" class="copy" id="client-copy-model" data-i="copy">复制</button></div>
+            <div><span data-i="clientExpires">到期时间</span><strong id="client-issued-expires"></strong></div>
+          </div>
+          <div class="issued-policy-summary" id="client-issued-budget" hidden></div>
+          <button type="button" class="secondary" id="client-clear-key" data-i="clientClearKey">清除本页明文（不撤销）</button>
+        </section>
+        <div class="client-list-head">
+          <div><h3 data-i="clientExisting">已有应用密钥</h3><p class="client-guide" data-i="clientListNote">显示密钥元数据与本机调用限额快照，不返回明文。</p></div>
+          <button type="button" id="client-list-load" class="secondary" disabled data-i="clientListLoad">加载列表</button>
+        </div>
+        <p class="feedback" id="client-feedback" role="status" aria-live="polite"></p>
+        <div id="client-list"></div>
+      </div>
+    </details>
+
+    <section class="panel candidates" aria-labelledby="candidate-title">
+      <div class="kicker"><span class="step">02</span><span data-i="discovery">发现</span></div>
+      <div class="heading-row"><h2 id="candidate-title" data-i="candidates">本机候选 Agent</h2><span id="discovery-mode" class="badge blocked" data-i="discoveryOnly">仅探测</span></div>
+      <p class="section-note" id="candidate-help" data-i="candidateHelp">只在当前服务的 PATH 中检查命令是否存在，不启动程序、不读取账户、不会产生额度消费。找到命令不代表已登录。</p>
+      <div class="candidate-overview" id="candidate-overview" hidden>
+        <div><strong id="candidate-total">0</strong><span data-i="candidateTotal">候选来源</span></div>
+        <div><strong id="candidate-local-ready">0</strong><span data-i="candidateReadyCount">本地推理就绪</span></div>
+        <div><strong id="candidate-found">0</strong><span data-i="candidateFoundCount">PATH 已找到</span></div>
+        <div><strong id="candidate-blocked">0</strong><span data-i="candidateBlockedCount">调用未开放</span></div>
+        <a class="candidate-jump" href="#catalog-title" data-i="jumpModels">查看可用模型 ↓</a>
+      </div>
+      <div id="candidate-filters" class="candidate-filters" hidden>
+        <div><label for="candidate-search" data-i="searchLabel">搜索候选</label><input id="candidate-search" type="search" maxlength="100" data-ph="searchPlaceholder" placeholder="名称或来源 ID" spellcheck="false" autocomplete="off"></div>
+        <div><label for="candidate-category" data-i="categoryLabel">类别</label><select id="candidate-category">
+          <option value="all" data-i="filterAll">全部</option><option value="local" data-i="categoryLocal">本地推理工具</option><option value="cli" data-i="categoryCLI">Agent / CLI 候选</option>
+        </select></div>
+        <div><label for="candidate-status" data-i="statusLabel">状态</label><select id="candidate-status">
+          <option value="all" data-i="filterAll">全部</option><option value="ready" data-i="filterReady">本地模型就绪</option><option value="blocked" data-i="blocked">调用未开放</option><option value="found" data-i="pathFound">已找到命令</option><option value="not_found" data-i="pathMissing">当前 PATH 未发现</option><option value="unknown" data-i="pathUnknown">未知 · 未确认</option><option value="error" data-i="catalog_error">目录读取失败</option>
+        </select></div>
+        <button type="button" class="secondary" id="candidate-reset" data-i="filterReset">清除筛选</button>
+      </div>
+      <div id="candidate-list" class="candidate-list"></div>
+      <div id="candidate-footer" class="candidate-footer" hidden>
+        <p id="candidate-results" role="status" aria-live="polite"></p>
+        <button type="button" class="secondary" id="candidate-more" data-i="filterMore" hidden>显示更多</button>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="panel catalog" aria-labelledby="catalog-title">
+        <div class="kicker"><span class="step">03</span><span data-i="mockAccess">模拟调用</span></div>
+        <div class="heading-row"><h2 id="catalog-title" data-i="catalog">模拟模型</h2><span class="count" id="catalog-count" hidden></span></div>
+        <p class="section-note" data-i="catalogHelp">按来源区分同名模型。发现操作不会发送生成请求。</p>
+        <div id="agents"></div>
+        <section class="local-models" id="local-model-section" aria-labelledby="local-model-title" hidden>
+          <div class="heading-row"><h3 id="local-model-title" data-i="localModelTitle">显式启用的本地推理模型</h3><span class="badge ready" data-i="configuredLocal">已启用本地连接</span></div>
+          <p class="section-note" data-i="localModelGuide">选中后可使用本机已有模型进行纯文本推理，占用本机算力；不会切换到云端或收费账号。</p>
+          <div id="local-model-list"></div>
+        </section>
+      </section>
+      <section class="panel playground" aria-labelledby="test-title">
+        <div class="kicker"><span class="step">04</span><span data-i="verify">验证</span></div>
+        <h2 id="test-title" data-i="test">试发一条消息</h2>
+        <p class="section-note" id="test-help" data-i="testHelp">只调用选定的模拟模型，不切换账号或付费渠道。</p>
+        <form id="test-form">
+          <label for="api-protocol" data-i="apiProtocol">API 协议</label>
+          <select id="api-protocol" disabled aria-describedby="api-protocol-help">
+            <option value="chat">Chat Completions</option>
+          </select>
+          <p class="protocol-help" id="api-protocol-help" data-i="chatProtocolHelp">Chat Completions：仅纯文本，独立请求。</p>
+          <label for="test-model" data-i="chooseModel">选择模型</label>
+          <select id="test-model" disabled></select>
+          <label for="prompt" data-i="message">消息</label>
+          <textarea id="prompt" rows="3" maxlength="2000" data-ph="promptPlaceholder" placeholder="例如：用一句话介绍你自己。" required disabled></textarea>
+          <p id="local-warning" class="local-warning" data-i="localWarning" hidden>此操作将运行真实的本地模型，可能占用 CPU、GPU 和内存。请确认要发送的文本适合在本机处理。</p>
+          <div class="test-actions">
+            <button id="send" class="primary" type="submit" data-i="send" disabled>发送模拟请求</button>
+            <button id="cancel" class="secondary" type="button" data-i="cancel" hidden>取消</button>
+          </div>
+        </form>
+        <div class="result"><div class="result-heading"><span class="result-label" data-i="reply">返回结果</span><span id="response-status" class="badge" role="status" aria-live="polite" hidden></span></div><p id="result-text" role="status" aria-live="polite"></p></div>
+      </section>
+    </div>
+    <section class="panel runtime" id="runtime-section" aria-labelledby="runtime-title" hidden>
+      <div class="runtime-heading">
+        <div>
+          <h2 id="runtime-title" data-i="runtimeTitle">运行诊断</h2>
+          <p class="runtime-note" data-i="runtimeNote">当前服务进程的匿名汇总计数，非积分或账单；不保存请求正文。刷新后更新。</p>
+        </div>
+        <button type="button" class="secondary runtime-refresh" id="runtime-refresh" data-i="runtimeRefresh">刷新状态</button>
+      </div>
+      <div class="runtime-service">
+        <div><span data-i="runtimeVersion">服务版本</span><code id="runtime-version"></code></div>
+        <div><span data-i="runtimeUptime">已运行</span><strong id="runtime-uptime"></strong></div>
+        <div id="runtime-limits" hidden><span data-i="runtimeTimeouts">超时设置</span><strong id="runtime-timeouts"></strong></div>
+      </div>
+      <dl class="runtime-metrics" aria-live="polite">
+        <div><dt data-i="runtimeActive">进行中</dt><dd id="runtime-active"></dd></div>
+        <div><dt data-i="runtimeAccepted">已接收</dt><dd id="runtime-accepted"></dd></div>
+        <div><dt data-i="runtimeSucceeded">已成功</dt><dd id="runtime-succeeded"></dd></div>
+        <div><dt data-i="runtimeFailed">已失败</dt><dd id="runtime-failed"></dd></div>
+        <div><dt data-i="runtimeCancelled">已取消</dt><dd id="runtime-cancelled"></dd></div>
+        <div><dt data-i="runtimeBusy">繁忙拒绝</dt><dd id="runtime-busy"></dd></div>
+      </dl>
+    </section>
+    <footer><span>LocalAgentKit</span><span data-i="footer">本机运行 · 纯文本演示 · 无外部资源</span></footer>
+    <noscript>请启用 JavaScript 以连接本机服务。 / Enable JavaScript to connect to your local service.</noscript>
+  </main>
+</body>
+</html>

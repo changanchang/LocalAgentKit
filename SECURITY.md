@@ -1,0 +1,13 @@
+# Security / 安全
+
+LocalAgentKit is a local, default-simulated preview, not a general-purpose public proxy. Run only on 127.0.0.1; never forward it to a public network. The local administrator bearer key is a capability for the whole process. Prefer independently generated model-scoped application keys for external local clients; each one expires, can be revoked, and cannot access management endpoints. The store keeps only the SHA-256 hash plus model/expiry and bounded application policy/usage metadata; no plaintext key persists after the issue response. Do not save it in project files, URLs, public logs or shared screenshots. Restart to rotate an automatically generated key.
+
+Gateway rejects other Host values, cross-origin requests by default, unauthenticated API use, unsupported tools and unapproved account adapter generation. Request bodies and output are bounded; disconnect cancels discovery and generation. Aggregate process diagnostics are not provider billing statistics and never retain prompts or response text.
+
+Only explicitly configured local Ollama (cloud-disabled verification), llama.cpp and experimental MLX-LM server v2 (operator-attested single-model direct daemon protocol gates) are eligible. Attestation is not proof of offline operation. The user must trust the official local daemon and installed model; local HTTP cannot independently authenticate a malicious process impersonating the daemon. Disable daemon request debug logging before private content. LocalAgentKit does not read or modify vendor config and never extracts provider credentials. Third-party runtime behavior is a separate trust boundary. Per-key request budgets count admitted requests, not provider usage or billing; local real output caps depend on verified upstream option handling. Metadata probe deduplication and limits protect the local gateway; generation always performs independent checks.
+
+Please report suspected vulnerabilities privately to the project owner through an approved channel with synthetic minimal reproduction. Do not include private keys, access tokens, session data or real account material. No public security reporting endpoint is configured yet.
+
+若发现漏洞，请使用虚构数据构造最小复现，不要公开任何认证信息。暂不支持网络公开部署。
+
+Optional explicitly allowed local HTTP browser origins may access only exact v1 endpoints with scoped application keys, never management endpoints or administrator credentials. No CORS credentials or public origins; untrusted local origins remain a risk, so leave the allowlist empty unless necessary.

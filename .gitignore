@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
+.localagentkit/
+
+
+config.local.json
+
+# Local-only handoff and acceptance records (not distributed)
+/HANDOFF.md
+/docs/local-acceptance-*.md

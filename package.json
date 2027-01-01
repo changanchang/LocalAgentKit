@@ -1,0 +1,55 @@
+{
+  "name": "localagentkit",
+  "version": "0.5.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "Local-first, permission-aware OpenAI-compatible agent gateway (alpha)",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node scripts/test.mjs",
+    "check": "node --check src/main.ts && node --check src/http/server.ts && node --check public/app.js",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm run check && npm test"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "22.19.3",
+    "typescript": "5.9.3"
+  },
+  "files": [
+    "src/",
+    "public/",
+    "tests/",
+    "scripts/",
+    "README.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "config.example.json",
+    "tsconfig.json",
+    "start.command",
+    "start.sh",
+    "start.bat",
+    "CHANGELOG.md",
+    "docs/architecture.md",
+    "docs/evidence-*.md",
+    "docs/images/",
+    "docs/phase-*.md",
+    "docs/provider-matrix.md",
+    "docs/provider-onboarding.md",
+    "docs/research.md",
+    "docs/vendor-questions.zh.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/changanchang/LocalAgentKit.git"
+  },
+  "homepage": "https://github.com/changanchang/LocalAgentKit",
+  "bugs": {
+    "url": "https://github.com/changanchang/LocalAgentKit/issues"
+  }
+}

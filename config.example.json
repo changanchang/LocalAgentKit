@@ -1,0 +1,14 @@
+{
+  "port": 8318,
+  "idleTimeoutMs": 30000,
+  "totalTimeoutMs": 120000,
+  "maxConcurrent": 4,
+  "maxBodyBytes": 262144,
+  "maxOutputChars": 65536,
+  "providers": {
+    "ollamaLocal": false,
+    "llamacppLocal": false,
+    "mlxLocal": false
+  },
+  "clientOrigins": []
+}
