@@ -1,0 +1,30 @@
+name: "Feature request / 功能建议"
+description: "Describe the user problem and what success would look like. 请描述使用场景和验收方式。"
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/changanchang/LocalAgentKit/blob/main/docs/roadmap.md) before opening a request.
+        欢迎使用中文或英文。请勿提交密钥、私有内容或账户信息；安全问题请走[私密报告](https://github.com/changanchang/LocalAgentKit/security/advisories/new)。
+  - type: textarea
+    id: need
+    attributes:
+      label: "Problem and use case / 要解决什么问题？"
+      description: "Which local app, workflow or documentation step is difficult today?"
+      placeholder: "What are you trying to achieve, and where do you get stuck?"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "What should work? / 怎样算做成了？"
+      description: "Describe one small, verifiable improvement; a fictional example is welcome."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "For adapter requests / 如建议新增适配器"
+      description: "Optional: link the vendor’s official SDK, documented permitted use and isolation controls. An installed CLI or paid plan does not by itself authorize a generic gateway."
+      placeholder: "Official documentation links only; do not share keys, account details or invites."

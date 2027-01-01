@@ -1,0 +1,51 @@
+name: "Bug report / 问题反馈"
+description: "Report a reproducible problem using synthetic data. 请使用虚构数据复现。"
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is **public**. For suspected security issues, use [private reporting](https://github.com/changanchang/LocalAgentKit/security/advisories/new) instead.
+        此处公开可见。不要贴密钥、请求头、个人路径、小说正文、账户信息、完整日志或未经脱敏的截图。请用虚构内容和错误码描述问题。
+  - type: input
+    id: environment
+    attributes:
+      label: "Version and environment / 版本与环境"
+      description: "Release tag or commit, OS, Node version, and client. No username or paths."
+      placeholder: "v0.5.0-alpha.1; macOS; Node 22.23.1; dashboard"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Where did it happen? / 出现在哪一步？"
+      options:
+        - "Launch or dashboard / 启动或控制台"
+        - "Demo model or text API / 模拟模型或文本 API"
+        - "Agent discovery (no generation) / Agent 检测（不推理）"
+        - "Opt-in local runtime / 手动启用的本地推理服务"
+        - "Application key or limit / 应用密钥或限额"
+        - "Docs, translations or other / 文档、翻译或其他"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Minimal steps / 最小复现步骤"
+      description: "If relevant, use demo:echo and fictional input. For a local runtime, name the runtime/version; do not include private model aliases or config files."
+      placeholder: |
+        1. Run npm start and connect the dashboard.
+        2. Choose demo:echo; send "Hello".
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Expected vs. actual / 预期与实际结果"
+      description: "Quote only the redacted error code or short message. PATH detection alone does not enable a subscription model."
+      placeholder: |
+        Expected / 预期:
+        Actual / 实际:
+    validations:
+      required: true

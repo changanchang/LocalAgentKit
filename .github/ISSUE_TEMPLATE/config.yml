@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Private security report / 私密安全报告"
+    url: https://github.com/changanchang/LocalAgentKit/security/advisories/new
+    about: "Report suspected vulnerabilities privately, not in a public issue. 漏洞请勿公开提交。"
+  - name: "Setup and usage / 安装与使用"
+    url: https://github.com/changanchang/LocalAgentKit#readme
+    about: "Start here for language guides, supported APIs and current limitations. 先查阅本语言入门指南。"

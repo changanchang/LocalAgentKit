@@ -12,7 +12,8 @@
     "test": "node scripts/test.mjs",
     "check": "node --check src/main.ts && node --check src/http/server.ts && node --check public/app.js",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run check && npm test"
+    "verify": "npm run typecheck && npm run check && npm run docs:check && npm test",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "license": "Apache-2.0",
   "devDependencies": {
@@ -42,7 +43,10 @@
     "docs/research.md",
     "docs/vendor-questions.zh.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "docs/usage.md",
+    "docs/i18n/",
+    "docs/roadmap.md"
   ],
   "repository": {
     "type": "git",
