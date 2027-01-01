@@ -20,10 +20,10 @@ Both modes use the same model registry, reviewed adapter factories and generatio
 In a trusted Node.js backend project (not a browser frontend):
 
 ```sh
-npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
 ```
 
-This archive is hosted by the project's [GitHub Alpha release](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.0-alpha.1), not npm. It includes compiled ESM JavaScript, type declarations, source and documentation.
+This archive is hosted by the project's [GitHub Alpha release](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1), not npm. It includes compiled ESM JavaScript, type declarations, source and documentation.
 
 ## Build and install from source
 
@@ -40,7 +40,7 @@ npm pack --ignore-scripts
 In your own **Node.js backend** project:
 
 ```sh
-npm install --ignore-scripts /path/to/LocalAgentKit/localagentkit-0.6.0-alpha.1.tgz
+npm install --ignore-scripts /path/to/LocalAgentKit/localagentkit-0.6.1-alpha.1.tgz
 ```
 
 The archive requires no transpiler at runtime. Do not install a provider CLI or sign in just to test the SDK. The source repository's `npm start` remains the standalone gateway.

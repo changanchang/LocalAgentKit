@@ -2,7 +2,7 @@
 
 This is a working list, not a release schedule. **Available** means implemented in the public alpha; **next** means a result we still need to verify. No provider permission, quota, delivery date or future feature is implied.
 
-## Available in v0.6.0-alpha.1 / 已实现
+## Available in v0.6.1-alpha.1 / 已实现
 
 | Area | What works | Boundary |
 | --- | --- | --- |
@@ -12,6 +12,12 @@ This is a working list, not a release schedule. **Available** means implemented 
 | Discovery | Read-only PATH checks for 23 candidates, with distinct source IDs | Does not run their binaries or prove login, quota, authorization or model availability. |
 | Local inference adapters | Opt-in Ollama; operator-attested llama.cpp; experimental MLX-LM server v2 | Local protocol paths tested against synthetic fixtures. No real-model acceptance claim. |
 | Development | Apache-2.0 source and a Node 22/24 CI matrix on macOS, Ubuntu and Windows | CI is not an installer, GUI or hardware acceptance test. |
+
+## Adoption / 体验与社区
+
+- **Current:** nine-language README, bilingual dashboard, source launcher, downloadable compiled SDK, [compatibility center](compatibility.md), [FAQ](faq.md), a reproducible [example application](examples.md), and the bilingual documentation portal.
+- **Next:** real client setup with a fully isolated test profile; verify one real local model; signed or reproducible platform packages with transparent installation and data boundaries; npm distribution only when release and naming decisions are settled.
+- **Contribute:** [starter tasks](../CONTRIBUTING.md) and a documented adapter admission process. No date is promised for account-backed providers.
 
 ## Next verification gates / 下一步验收
 

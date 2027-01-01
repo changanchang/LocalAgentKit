@@ -2,20 +2,56 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-**내 컴퓨터의 AI 앱에서 같은 텍스트 API를 사용하세요.** OpenAI 호환 주소를 직접 설정할 수 있는 앱이라면 모의 모델로 먼저 연결을 확인한 뒤, 필요할 때 직접 관리하는 로컬 추론 서버를 연결할 수 있습니다. 첫 테스트에는 모델 다운로드나 외부 서비스의 API 키가 필요하지 않습니다.
+**쓰던 앱에서 내 컴퓨터의 모델에 연결하세요.** OpenAI 호환 텍스트 API를 설정할 수 있는 앱에는 로컬 주소를 입력하고, 직접 만든 Node.js 앱에서는 SDK 함수를 호출하세요. 모델을 내려받기 전에 모의 응답으로 연결부터 확인할 수 있습니다. 지정한 모델을 사용할 수 없으면 다른 공급자로 보내지 않고 오류를 반환합니다.
 
-> **v0.6.0-alpha.1** · 검색 대상은 23개지만 실제 호출 가능한 모델이 23개라는 뜻은 아닙니다. PATH에서 실행 파일 이름만 확인하며 CLI를 실행하거나 로그인 상태, 사용 권한, 무료 할당량을 확인하지 않습니다. WorkBuddy, Codex 등의 구독 계정으로 답변을 생성하는 기능은 비활성화되어 있습니다.
+[게이트웨이 실행](#gateway) · [SDK 연결](#sdk) · [연동 예제](../examples.md) · [호환성](../compatibility.md) · [자주 묻는 질문](../faq.md) · [다운로드](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)
 
-## 두 가지 연동 방식
+> **v0.6.1-alpha.1 · Alpha** · 기본 모델 `demo:echo`는 입력을 그대로 돌려주는 테스트용 모델입니다. AI 추론을 수행하지 않으며 WorkBuddy·Codex 등 구독 계정을 통한 생성도 비활성화되어 있습니다.
 
-기존 AI 앱은 독립 HTTP 게이트웨이를 사용할 수 있습니다. Node.js / TypeScript 백엔드를 직접 개발한다면 내장형 SDK를 가져와 같은 프로세스에서 `generate` 및 `stream`을 호출할 수 있으므로 별도의 LocalAgentKit 서버가 필요하지 않습니다. 두 방식은 모델 권한 정책과 어댑터를 공유하며 공급자 구독 계정은 여전히 비활성화되어 있습니다. 호출자 인증 및 권한 부여는 호스트 앱의 책임입니다.
+<img src="../images/hero.svg" alt="로컬 API와 내장형 SDK의 두 가지 연결 방식" width="760">
+
+## 어떤 방식으로 연결할까요?
+
+| 사용 상황 | 방식 | 내 앱에서 할 일 |
+| --- | --- | --- |
+| 기존 채팅 앱의 연결을 시험할 때 | HTTP 게이트웨이 | OpenAI 호환 주소, 앱 키, 모델 ID 입력 |
+| 직접 만든 글쓰기 도구에서 텍스트를 요청할 때 | 내장형 SDK | 신뢰할 수 있는 Node.js 백엔드에서 함수 호출 |
+
+특정 앱과의 호환성을 검증했다는 뜻이 아니라 연동 방식을 고르기 위한 예시입니다. SDK를 쓰면 LocalAgentKit HTTP 서버는 필요 없지만 실제 모델의 추론 서버는 별개이며 이용자의 인증·권한 관리는 호스트 앱이 담당합니다.
+
+<a id="gateway"></a>
+
+## 첫 응답 받기
+
+Node.js 22.18 이상이 필요합니다. Git을 사용한다면 아래처럼 시작하세요. 별도 패키지 설치나 빌드는 필요 없습니다.
+
+```sh
+git clone https://github.com/changanchang/LocalAgentKit.git
+cd LocalAgentKit
+npm start
+```
+
+Git 없이 시작하려면 릴리스의 [**Source code**](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1) 압축 파일을 풀고 macOS에서는 `start.command`, Windows에서는 `start.bat`, Linux에서는 `./start.sh`를 실행하세요. 설치 프로그램이 아니라 실행 스크립트입니다.
+
+1. 터미널을 열어 둔 채 브라우저에서 **http://127.0.0.1:8318/** 에 접속하세요. 터미널에 표시된 관리자 키를 대시보드에 입력해 연결합니다. 이 키를 다른 앱에 제공하지 마세요.
+2. 모의 모델 `demo:echo`를 선택하고 다음 메시지를 보내세요: **`안녕하세요`**
+
+예상 응답: **`[Demo: demo] Echo: 안녕하세요`**. 입력을 그대로 돌려주는 테스트이므로 실제 추론이나 구독 할당량 소모는 없습니다.
+
+![모의 데이터로 연결을 확인하는 과정](../images/quickstart.gif)
+
+[실제 대시보드 화면 보기 (모의 데이터)](../images/dashboard-preview.png)
+
+<a id="sdk"></a>
+
+## 내 백엔드에 SDK 넣기
 
 [SDK 설치 및 코드 예제](../sdk.md)
 
 자신의 백엔드 프로젝트 디렉터리에서 공개 패키지를 설치합니다(전역 설치 불필요):
 
 ```sh
-npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
 ```
 
 ```js
@@ -26,27 +62,6 @@ try {
   console.log(out.text); // [Demo: demo] Echo: Hello
 } finally { await kit.close(); }
 ```
-
-## 첫 응답 받기
-
-Git 및 Node.js 22.18 이상이 필요합니다. 실행할 때는 프로젝트 의존성 설치나 빌드가 필요 없습니다.
-
-```sh
-git clone https://github.com/changanchang/LocalAgentKit.git
-cd LocalAgentKit
-npm start
-```
-
-1. 터미널을 열어 둔 채 브라우저에서 **http://127.0.0.1:8318/** 에 접속하세요. 터미널에 표시된 관리자 키를 대시보드에 입력해 연결합니다. 이 키를 다른 앱에 제공하지 마세요.
-2. 모의 모델 `demo:echo`를 선택하고 다음 메시지를 보내세요: **`안녕하세요`**
-
-예상 응답: **`[Demo: demo] Echo: 안녕하세요`**. 입력을 그대로 돌려주는 테스트이므로 실제 추론이나 구독 할당량 소모는 없습니다.
-
-<details><summary>대시보드 화면 보기 (모의 데이터)</summary>
-
-![대시보드 화면 보기 (모의 데이터)](../images/dashboard-preview.png)
-
-</details>
 
 ## 내 앱 연결하기
 
@@ -74,6 +89,8 @@ npm start
 응답 JSON의 `choices[0].message.content`에서 텍스트를 확인하세요. 앱 키의 기본 유효기간은 24시간입니다. 키별 동시 요청 수와 호출 횟수를 제한할 수 있고, 키를 폐기하면 해당 키로 진행 중인 생성도 중단됩니다. 게이트웨이를 재시작하면 기존 앱 키는 모두 무효화됩니다.
 
 ## 지금 사용할 수 있는 기능
+
+23개 후보에 대한 검색은 PATH에서 실행 파일 이름만 확인합니다. CLI를 실행하거나 계정 권한·잔액을 조회하지 않으며, 실제 호출 가능한 모델 수를 뜻하지 않습니다.
 
 일반 텍스트 Chat Completions, 상태를 저장하지 않는 Responses, SSE 스트리밍, 모델 목록과 모델 단위 접근 제어를 지원합니다. 도구 호출, 구조화된 출력, 이미지, 파일, 임베딩은 아직 지원하지 않습니다.
 

@@ -2,20 +2,56 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-**手元の AI アプリから、ひとつのテキスト API を使う。** OpenAI 互換の接続先を設定できるアプリなら、まず模擬モデルで接続を確認し、必要に応じて自分のローカル推論サーバーを選べます。最初の動作確認にモデルのダウンロードやプロバイダーの API キーは不要です。
+**使い慣れたアプリと、手元のモデルをつなぐ。** OpenAI 互換のテキスト API を設定できるアプリにはローカルの接続先を、自作の Node.js アプリにはプロセス内で呼べる SDK を。まずはモデルをダウンロードせず、動作確認用の応答を試せます。 モデルを明示して呼び出すため、失敗しても別の提供元に自動で切り替わることはありません。
 
-> **v0.6.0-alpha.1** · 検出対象は 23 候補ありますが、23 種類のモデルを呼び出せるわけではありません。PATH 上の実行ファイル名を調べるだけで、CLI の実行、ログイン確認、利用権や無料枠の確認は行いません。WorkBuddy や Codex などのサブスクリプションを使った生成は無効です。
+[ゲートウェイを試す](#gateway) · [SDK を組み込む](#sdk) · [接続例](../examples.md) · [互換性](../compatibility.md) · [よくある質問](../faq.md) · [ダウンロード](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)
 
-## 2 つの統合方法
+> **v0.6.1-alpha.1 · Alpha** · デフォルトの `demo:echo` は入力を返すだけで、AI による生成ではありません。WorkBuddy や Codex など、契約アカウントを利用した生成は無効です。
 
-既存の AI アプリには独立した HTTP ゲートウェイを使用できます。Node.js / TypeScript のバックエンドを開発する場合は、組み込み SDK を直接読み込み、同じプロセスから `generate` と `stream` を呼び出せます。別の LocalAgentKit サーバーは不要です。モデルの許可ルールとアダプターは共通で、プロバイダーの契約アカウントは引き続き無効です。呼び出し元の認証・認可はホストアプリが担当します。
+<img src="../images/hero.svg" alt="ローカル API と組み込み SDK の二つの接続方法" width="760">
+
+## どちらの接続方法を使う？
+
+| やりたいこと | 使うもの | アプリ側の変更 |
+| --- | --- | --- |
+| すでに使っているチャットアプリの接続を試す | HTTP ゲートウェイ | OpenAI 互換の接続先・アプリ用キー・モデル ID を設定 |
+| 自作の執筆ツールからテキストを要求する | 組み込み SDK | 信頼できる Node.js バックエンドから関数を呼ぶ |
+
+用途の例であり、特定アプリとの互換性を保証するものではありません。SDK で不要になるのは LocalAgentKit の HTTP サーバーです。実モデルの推論サーバーと、利用者の認証・認可は別途必要です。
+
+<a id="gateway"></a>
+
+## 最初の応答を受け取る
+
+Node.js 22.18 以降を用意してください。Git を使う場合は次のコマンドで起動できます。依存パッケージのインストールやビルドは不要です。
+
+```sh
+git clone https://github.com/changanchang/LocalAgentKit.git
+cd LocalAgentKit
+npm start
+```
+
+Git を使わない場合は、リリースの [**Source code**](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1) を展開し、macOS は `start.command`、Windows は `start.bat`、Linux は `./start.sh` で起動できます。インストーラーではなく起動用のスクリプトです。
+
+1. ターミナルを開いたまま、ブラウザーで **http://127.0.0.1:8318/** を開きます。ターミナルに表示された管理者キーをダッシュボードに入力して接続します。このキーをほかのアプリに渡さないでください。
+2. 模擬モデル `demo:echo` を選び、次のメッセージを送ります： **`こんにちは`**
+
+期待される応答：**`[Demo: demo] Echo: こんにちは`**。これは入力をそのまま返すテストで、推論や契約枠の消費はありません。
+
+![模擬データで接続テストを行う手順](../images/quickstart.gif)
+
+[管理画面のスクリーンショットを見る（模擬データ）](../images/dashboard-preview.png)
+
+<a id="sdk"></a>
+
+## 自作アプリに SDK を組み込む
 
 [SDK のインストールとコード例](../sdk.md)
 
 自分のバックエンドプロジェクト内で公開パッケージをインストールします（グローバルインストールは不要）：
 
 ```sh
-npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
 ```
 
 ```js
@@ -26,27 +62,6 @@ try {
   console.log(out.text); // [Demo: demo] Echo: Hello
 } finally { await kit.close(); }
 ```
-
-## 最初の応答を受け取る
-
-Git と Node.js 22.18 以降が必要です。起動だけなら依存パッケージのインストールもビルドも不要です。
-
-```sh
-git clone https://github.com/changanchang/LocalAgentKit.git
-cd LocalAgentKit
-npm start
-```
-
-1. ターミナルを開いたまま、ブラウザーで **http://127.0.0.1:8318/** を開きます。ターミナルに表示された管理者キーをダッシュボードに入力して接続します。このキーをほかのアプリに渡さないでください。
-2. 模擬モデル `demo:echo` を選び、次のメッセージを送ります： **`こんにちは`**
-
-期待される応答：**`[Demo: demo] Echo: こんにちは`**。これは入力をそのまま返すテストで、推論や契約枠の消費はありません。
-
-<details><summary>ダッシュボードの画面例（模擬データ）</summary>
-
-![ダッシュボードの画面例（模擬データ）](../images/dashboard-preview.png)
-
-</details>
 
 ## 自分のアプリを接続する
 
@@ -74,6 +89,8 @@ npm start
 応答 JSON の `choices[0].message.content` にテキストが入ります。アプリ用キーの有効期限は既定で 24 時間です。キーごとに同時実行数や呼び出し回数を制限でき、失効させると進行中の生成も中断されます。ゲートウェイを再起動すると、発行済みのアプリ用キーはすべて無効になります。
 
 ## 対応範囲
+
+23 候補の検出は、PATH 上の実行ファイル名の確認に限られます。CLI の起動や契約残高の照会ではなく、生成できるモデル数でもありません。
 
 プレーンテキストの Chat Completions、状態を保存しない Responses、SSE ストリーミング、モデル一覧、モデル単位のアプリ認証に対応しています。ツール呼び出し、構造化出力、画像、ファイル、埋め込みには未対応です。
 

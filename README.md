@@ -1,57 +1,37 @@
-<div align="center">
+# LocalAgentKit
 
-<img alt="LocalAgentKit — one core, two integration modes" src="docs/images/hero.svg" width="900">
+**Connect an app to the AI on your own machine.** Give an existing text app a local OpenAI-compatible address, or call the same adapters directly from your Node.js backend. Choose the model yourself: if it cannot serve the request, LocalAgentKit reports an error instead of sending your text somewhere else.
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2176ae.svg)](LICENSE)
-[![Cross-platform CI](https://github.com/changanchang/LocalAgentKit/actions/workflows/ci.yml/badge.svg)](https://github.com/changanchang/LocalAgentKit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/changanchang/LocalAgentKit?include_prereleases&label=release)](https://github.com/changanchang/LocalAgentKit/releases)
-[![GitHub stars](https://img.shields.io/github/stars/changanchang/LocalAgentKit?style=flat)](https://github.com/changanchang/LocalAgentKit/stargazers)
+[**Try the demo**](#quick-start) · [**Embed the SDK**](#embedded-sdk) · [**See working examples**](docs/examples.md) · [**Download**](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)
 
 **English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md)
 
-[Quick start](#quick-start) · [Connect an app](#connect-an-app) · [Embedded SDK](#embedded-sdk) · [Provider status](#provider-status) · [Documentation](#documentation) · [Roadmap](docs/roadmap.md) · [Releases](https://github.com/changanchang/LocalAgentKit/releases)
+<img src="docs/images/hero.svg" alt="LocalAgentKit: an HTTP gateway for existing apps and an embedded SDK for your own backend" width="760">
 
-</div>
+[![CI](https://github.com/changanchang/LocalAgentKit/actions/workflows/ci.yml/badge.svg)](https://github.com/changanchang/LocalAgentKit/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2176ae.svg)](LICENSE)
 
-# LocalAgentKit
+**In this alpha:** the built-in demo echoes your text without a model, an account or a provider key. Three optional local runtime adapters have passed simulated protocol tests. Subscription-backed agents, including WorkBuddy and Codex, are **not** available for generation. [See exactly what is supported ↓](#provider-status)
 
-**A local-first, permission-aware AI Agent toolkit: an OpenAI-compatible gateway and an embeddable Node.js/TypeScript SDK.** Use the gateway with existing AI applications, or import the SDK directly into a trusted backend. Both use the shared model registry and reviewed adapters without silently switching providers.
+## Two ways to use it
 
-No runtime dependencies. No vendor login required for the built-in demo. The dashboard is available in English and Simplified Chinese, with documentation in nine languages.
-
-> [!IMPORTANT]
-> **Alpha preview · v0.6.0-alpha.1.** Default mode uses deterministic simulated models, not AI inference. Three opt-in local-runtime adapters are implemented and verified with synthetic servers; real hardware/model acceptance is pending. WorkBuddy, Codex, OpenCode and other account-based Agent generation remains disabled pending provider permission and isolation. No free API or transferable subscription entitlement is promised.
-
-## Two integration modes
-
-| Mode | Standalone HTTP gateway | Embedded SDK |
+| Your starting point | Choose | What changes in your app? |
 | --- | --- | --- |
-| Choose for | Existing AI apps in any language | Your own trusted Node.js/TypeScript backend |
-| Interface | OpenAI-compatible HTTP / SSE | Direct in-process async API |
-| LocalAgentKit server | Required | **Not required** |
-| Access controls | Model-scoped application keys and budgets | Host application authentication + SDK resource limits |
+| “My chat or writing client lets me set a custom OpenAI base URL.” | [Standalone gateway](#connect-an-app) | Set a local URL, paste an app-scoped key and choose its model ID. No client code changes for supported text requests. |
+| “I own the backend of this application.” | [Embedded SDK](#embedded-sdk) | Import a library in trusted Node.js code. No LocalAgentKit HTTP service or gateway key; your backend authorizes callers. |
 
-Both use the same provider policy and local adapters. Embedding removes the gateway HTTP hop, not the selected daemon's transport or vendor permission requirements. [Why and how to use each mode →](docs/sdk.md)
+**Try the same writing app both ways.** The [scene-card example](docs/examples.md) takes a fictional setting, goal and plot twist and prints a Markdown scene card. From a checkout, run the two commands below and compare the receipts. The SDK calls a function; the gateway version starts a temporary local service and issues a key for just this request.
 
-## Why LocalAgentKit?
+```sh
+node examples/scene-card.mjs sdk
+node examples/scene-card.mjs gateway
+```
 
-| For | What it gives you today |
-| --- | --- |
-| App users | One local base URL, a clear catalog, a demo that needs no provider credentials |
-| Developers | Chat Completions and stateless Responses, text streaming, an exact model ID and reproducible integration fixtures |
-| Local-model owners | Separate opt-ins for reviewed Ollama, llama.cpp and experimental MLX-LM v2 protocols |
-| Agent integrators | A documented, fail-closed admission policy and a modular adapter interface for future authorized providers |
-
-<details>
-<summary><b>See the dashboard</b> · simulated example data</summary>
-
-<img src="docs/images/dashboard-preview.png" alt="LocalAgentKit dashboard with simulated model catalog, application-key policies and a Responses API example" width="760">
-
-</details>
+Both receipts come from `demo:echo`. The example tests an integration, not an AI writer: it does not generate a story or validate another app’s full workflow. A knowledge base that needs embeddings is outside this alpha.
 
 ## Quick start
 
-**Requires [Node.js](https://nodejs.org/) 22.18+** (24 LTS recommended), plus Git if you are cloning. No Docker, vendor API key, model download, build step or `npm install` is needed for the demo.
+With **[Node.js](https://nodejs.org/) 22.18+** installed, run:
 
 ```sh
 git clone https://github.com/changanchang/LocalAgentKit.git
@@ -59,139 +39,80 @@ cd LocalAgentKit
 npm start
 ```
 
-Alternatively, extract the [source archive](https://github.com/changanchang/LocalAgentKit/releases) and run the included launcher: `start.command` on macOS, `./start.sh` on Linux, or `start.bat` on Windows.
+No build, Docker, model download or `npm install` is needed. Without Git, extract the **Source code** archive from the [release](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1) and run `start.command` (macOS), `start.bat` (Windows) or `./start.sh` (Linux). These are launch scripts, not desktop installers.
 
-1. Open **[http://127.0.0.1:8318/](http://127.0.0.1:8318/)**.
-2. Copy the local administrator key from your terminal into the dashboard; choose **Connect & discover**.
-3. Select `demo:echo` and send `Hello`. The expected output is `[Demo: demo] Echo: Hello`, a simulated result, not a model response.
+1. Open **[the local dashboard](http://127.0.0.1:8318/)**. Paste the **local administrator key** printed in your terminal and select **Connect & discover**.
+2. Select `demo:echo`, type `Hello`, and send the test request. You should see **`[Demo: demo] Echo: Hello`**.
+3. If you see that line, the connection works. It is a deterministic echo, **not** an LLM answer. To try your own model, read the [local runtime setup](docs/usage.md#local-runtimes) before enabling an adapter.
 
-Keep the terminal running. Stop with Ctrl+C. If port 8318 is occupied, use `npm start -- --port 8319` and open the corresponding local URL. Restart invalidates the default generated administrator key and all application keys.
+![LocalAgentKit demo walkthrough using simulated data](docs/images/quickstart.gif)
+
+[Open the dashboard screenshot](docs/images/dashboard-preview.png) · [Runnable integration examples](docs/examples.md) · [Troubleshooting and limits](docs/usage.md)
 
 ## Connect an app
 
-After connecting in the dashboard, go to **Application keys**, choose `demo:echo` as the bound model, and click **Create app key**. Copy the new key once; never give applications the administrator key.
+Keep the gateway running. In the dashboard, open **Application keys**, select `demo:echo` and create a key for the client. Copy it when shown; **do not give an application your administrator key**.
 
-| Client setting | Value |
+| Client setting | Enter |
 | --- | --- |
-| Provider type | OpenAI-compatible |
+| Provider | OpenAI-compatible |
 | Base URL | `http://127.0.0.1:8318/v1` |
-| API key | Your newly issued application key |
-| Model | `demo:echo` |
+| API key | The new application key |
+| Model ID | `demo:echo` |
 
-For example, in Bash or Zsh, enter your **demo:echo** application key at the prompt. The header is passed to curl over stdin, not through the command arguments.
-
-```sh
-printf 'Application key: '
-read -rs LAK_KEY
-printf '\n'
-
-printf 'Authorization: Bearer %s\n' "$LAK_KEY" | curl --fail-with-body -H @- \
-  http://127.0.0.1:8318/v1/models
-
-printf 'Authorization: Bearer %s\n' "$LAK_KEY" | curl --fail-with-body -H @- \
-  -H "Content-Type: application/json" \
-  -d '{"model":"demo:echo","messages":[{"role":"user","content":"Hello, LocalAgentKit!"}]}' \
-  http://127.0.0.1:8318/v1/chat/completions
-
-unset LAK_KEY
-```
-
-<details>
-<summary>Windows PowerShell example</summary>
-
-```powershell
-# Use PowerShell 7.2+ to mask input.
-$key = Read-Host 'Application key' -MaskInput
-$headers = @{ Authorization = "Bearer $key" }
-$body = @{ model = 'demo:echo'; messages = @(@{ role = 'user'; content = 'Hello, LocalAgentKit!' }) } | ConvertTo-Json -Depth 4
-Invoke-RestMethod -Uri 'http://127.0.0.1:8318/v1/chat/completions' -Method Post -Headers $headers -ContentType 'application/json' -Body $body
-Remove-Variable key, headers
-```
-
-</details>
-
-### API compatibility
-
-| Endpoint | Current alpha |
-| --- | --- |
-| `GET /v1/models`, `GET /v1/models/{id}` | Exact ready model catalog; application scope enforced |
-| `POST /v1/chat/completions` | Text messages, single response or SSE stream |
-| `POST /v1/responses` | Stateless text input, named SSE events or single response, `store: false` |
-| Tools, structured response formats, embeddings, images, audio, stateful retrieval | Not implemented; fails explicitly |
-
-The official OpenAI JavaScript SDK and LangChain ChatOpenAI passed isolated **plain-text simulated** tests. This does not guarantee full compatibility with any application or workflow. [Detailed API examples, limits and CORS setup →](docs/usage.md#application-api)
+Clients can list allowed models and request single or streamed text through `/v1/chat/completions` or stateless `/v1/responses`. Tools, native structured output, embeddings and multimodal inputs are not supported. OpenAI's JavaScript SDK and LangChain ChatOpenAI have passed isolated **simulated text** tests, not full third-party application certification. [HTTP examples and compatibility details →](docs/usage.md#application-api)
 
 ## Embedded SDK
 
-Developing an app yourself? Use LocalAgentKit as a library instead of starting another service. Install the compiled SDK archive from the [Alpha release](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.0-alpha.1) or build it from source; see the [SDK guide](docs/sdk.md).
+Install the prebuilt release in a trusted **Node.js 22.18+ ESM backend**. This is a GitHub release asset, not a package published to the npm registry.
+
+```sh
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
+```
+
+Save as `hello.mjs` and run `node hello.mjs`:
 
 ```js
 import { createLocalAgentKit } from 'localagentkit';
 
 const kit = await createLocalAgentKit();
 try {
-  const result = await kit.generate({
+  const reply = await kit.generate({
     model: 'demo:echo',
-    messages: [{ role: 'user', content: 'Hello from my app' }],
+    messages: [{ role: 'user', content: 'Hello' }],
   });
-  console.log(result.text);
+  console.log(reply.text); // [Demo: demo] Echo: Hello
 } finally {
   await kit.close();
 }
 ```
 
-Direct async generation and streaming, discovery, exact model IDs and cancellation are supported. No LocalAgentKit listener or bearer key is created. Your application must enforce its own caller authorization; SDK configuration belongs to trusted startup code. Node.js 22.18+ and ESM only. The public npm registry is not used. All account-based Agent generation remains blocked in both modes.
+Both modes use the same model IDs and provider rules. No HTTP listener is started by the SDK. [Stream, cancel and configure local providers →](docs/sdk.md)
 
 ## Provider status
 
-| Provider | Discovery | Generation status |
-| --- | --- | --- |
-| Built-in Demo & Studio | Ready | **Simulated**, no provider account |
-| Ollama | PATH candidate | **Opt-in local adapter**, cloud-disabled and model checks; synthetic tested |
-| llama.cpp | PATH candidate | **Opt-in local adapter**, single-model operator attestation; synthetic tested |
-| MLX-LM server v2 | PATH candidate | **Experimental opt-in adapter**, reviewed v2 protocol only; synthetic tested |
-| WorkBuddy / CodeBuddy Code, Codex, OpenCode | PATH candidate | **Blocked** until applicable permission and isolation are established |
-| 17 other candidates | PATH candidate | **Discovery only**, not callable |
+| Source | What you can discover | Text & streaming | What has been checked |
+| --- | --- | --- | --- |
+| Built-in Demo & Studio | Ready model IDs | **Simulated**; no account | Deterministic responses and stream behavior |
+| Ollama | Exact local models after opt-in and checks | **Opt-in** adapter | Synthetic server; requires cloud disabled and a verified local model |
+| llama.cpp | One configured local model | **Opt-in** adapter | Synthetic server; operator must confirm a trusted single-model daemon |
+| MLX-LM server v2 | One configured local model | **Experimental** adapter | Synthetic server; reviewed v2 protocol and operator confirmation only |
+| Account-backed agents (e.g. WorkBuddy, Codex, OpenCode) | Known command names on PATH only | **Blocked** | Neither account entitlement nor sufficient isolation has been established |
 
-**23 real-provider candidates ≠ 23 working integrations.** A PATH hit does not establish installation integrity, login, model availability or entitlement. Discovery never executes the candidate CLI. The project does not extract vendor tokens, transfer subscriptions across accounts, bypass quotas, or route to other providers automatically.
-
-Before using a real local runtime, read the [optional local setup](docs/usage.md#local-runtimes) and [provider evidence matrix](docs/provider-matrix.md). You must control and trust the daemon/model; the gateway does not install software or download model weights.
+There are **23 candidate providers in the discovery catalog, not 23 callable integrations**. A PATH match never launches a CLI or proves login or subscription rights. Real-model hardware acceptance is pending for the three optional adapters. [Full candidate list and evidence](docs/provider-matrix.md)
 
 ## Privacy and controls
 
-- Loopback-only listener, authenticated requests, exact Host checks, cross-origin denied by default.
-- Separate model-scoped application keys with expiry, revocation, concurrency, rate, and optional total-request/output limits.
-- No prompt/response body storage in LocalAgentKit, no hidden provider fallback; runtime counters are local attempts, not provider billing.
-- No tools, commands, file access, or MCP via the supported text endpoints. Local runtime behavior is a separate trust boundary.
-
-Read [SECURITY.md](SECURITY.md) before exposing any additional local integration. **Do not expose the gateway publicly.**
+- The gateway listens on loopback. Each external client gets a revocable key bound to one model, with its own expiry and limits. Do not expose the service to the internet.
+- LocalAgentKit does not persist prompts or responses. A local model server is a separate process with its own logging settings.
+- Neither mode extracts account tokens, borrows another user's plan, or silently substitutes a different provider. [Security and reporting](SECURITY.md)
 
 ## Documentation
 
-| Resource | What's inside |
-| --- | --- |
-| [Embedded SDK](docs/sdk.md) | Build/install, async generation, streaming, cancellation and host policy |
-| [Detailed usage](docs/usage.md) | All local runtime setup, API examples, limits, CORS and diagnostics |
-| [Architecture](docs/architecture.md) | Registry, adapters, request lifecycle, policy and credentials |
-| [Provider matrix](docs/provider-matrix.md) | Candidate catalog, terms, isolation evidence and current blockers |
-| [Roadmap](docs/roadmap.md) | Released functionality vs proposed work |
-| [Contributing](CONTRIBUTING.md) | Development setup, tests and adapter rules |
-| [Translations](docs/i18n/TRANSLATING.md) | Locale index and consistency checklist |
-| [Changelog](CHANGELOG.md) | Alpha milestones |
+[Compatibility matrix](docs/compatibility.md) · [FAQ](docs/faq.md) · [Usage and diagnostics](docs/usage.md) · [Examples](docs/examples.md) · [SDK reference](docs/sdk.md) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
-## Contributing
+The [documentation portal source](docs/index.html) can be opened locally in a browser (English / 简体中文). It is static and does not run the gateway or contact model providers.
 
-We welcome reproducible bug reports, documentation translations and adapter evidence. For a source contribution:
+**Ways to contribute:** reproduce a setup issue using fictional input, check a [translation](docs/i18n/TRANSLATING.md), or help document a provider's [admission requirements](docs/provider-onboarding.md). [Contribution guide](CONTRIBUTING.md) · [Report an issue](https://github.com/changanchang/LocalAgentKit/issues/new/choose). Please leave out keys, account details and private prompts.
 
-```sh
-npm ci --ignore-scripts
-npm run verify
-```
-
-The initial public source commit passed all six CI combinations (Windows/macOS/Linux × Node 22/24). Current results are available in CI. See [CI](https://github.com/changanchang/LocalAgentKit/actions). Submit a [bug report](https://github.com/changanchang/LocalAgentKit/issues/new/choose) with synthetic fixtures only; report security issues through [private vulnerability reporting](https://github.com/changanchang/LocalAgentKit/security/advisories/new).
-
-If this direction is useful to you, consider starring the repository and sharing reproducible use cases. Please do not share credentials, private prompts or account material.
-
-## License
-
-[Apache License 2.0](LICENSE) · [NOTICE](NOTICE). This license applies to LocalAgentKit source code, not provider accounts, model weights or vendor services. This is an independent project; no vendor endorsement is implied.
+[Apache-2.0](LICENSE) · [NOTICE](NOTICE). The license covers LocalAgentKit source, not third-party models, subscriptions or services. Independent project; no vendor endorsement is implied.

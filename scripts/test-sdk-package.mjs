@@ -58,7 +58,7 @@ try {
   assert.equal(packed[0].name, 'localagentkit');
   assert.equal(basename(packed[0].filename), packed[0].filename);
   const paths = packed[0].files.map(file => file.path);
-  for (const required of ['package.json', 'LICENSE', 'dist/sdk.js', 'dist/sdk.d.ts']) {
+  for (const required of ['package.json', 'LICENSE', 'dist/sdk.js', 'dist/sdk.d.ts', 'examples/scene-card.mjs', 'examples/scene-transports.mjs', 'docs/examples.md', 'docs/compatibility.md', 'docs/faq.md', 'docs/index.html', 'docs/site.css', 'docs/site.js', 'docs/images/quickstart.gif']) {
     assert(paths.includes(required), `Required package file missing: ${required}`);
   }
   // Check the known local-only records and common sensitive file names. This is

@@ -1,30 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img">
- <title>LocalAgentKit — a local-first AI gateway</title>
- <defs>
-   <linearGradient id="b" x2="1" y2="1"><stop stop-color="#111d2c"/><stop offset="1" stop-color="#16343b"/></linearGradient>
-   <pattern id="d" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#9ed2c6" opacity=".14"/></pattern>
- </defs>
- <rect width="1280" height="640" fill="url(#b)"/>
- <rect x="858" width="422" height="640" fill="url(#d)"/>
- <g transform="translate(90 84)">
-  <rect width="88" height="88" rx="22" fill="#6be6b8"/>
-  <path d="M28 23v41h29 M44 23h20v20 M64 23L43 44" fill="none" stroke="#132b32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
- </g>
- <text x="90" y="272" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="700" letter-spacing="-3" fill="#f1faf6">LocalAgentKit</text>
- <text x="94" y="329" font-family="Arial,Helvetica,sans-serif" font-size="32" fill="#b9d6d4">OpenAI-compatible gateway + embedded SDK</text>
- <text x="94" y="373" font-family="Arial,Helvetica,sans-serif" font-size="25" fill="#8eafb1">Node.js / TypeScript · permission-aware · open source</text>
- <g transform="translate(94 442)" font-family="Arial,Helvetica,sans-serif">
-  <rect width="324" height="82" rx="14" fill="#203741" stroke="#3b5964"/>
-  <circle cx="25" cy="25" r="5" fill="#6be6b8"/>
-  <text x="40" y="30" font-size="16" font-weight="700" fill="#e7f8f0">SIMULATED DEMO</text>
-  <text x="21" y="56" font-size="15" fill="#a5c2c1">Try the interface on your computer</text>
-  <rect x="342" width="324" height="82" rx="14" fill="#203741" stroke="#3b5964"/>
-  <circle cx="367" cy="25" r="5" fill="#e9bc78"/>
-  <text x="382" y="30" font-size="16" font-weight="700" fill="#e7f8f0">LOCAL RUNTIMES</text>
-  <text x="363" y="56" font-size="15" fill="#a5c2c1">Explicit opt-in · reviewed adapters</text>
-  <rect x="684" width="270" height="82" rx="14" fill="#183f3c" stroke="#5ad8b0"/>
-  <text x="705" y="30" font-size="16" font-weight="700" fill="#c1f8dc">ALPHA PREVIEW</text>
-  <text x="705" y="56" font-size="15" fill="#a5c2c1">Apache-2.0 · 127.0.0.1</text>
- </g>
- <text x="94" y="582" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#8eafb1">github.com/changanchang/LocalAgentKit</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">LocalAgentKit | Your apps, your local models.</title><desc id="desc">A local text gateway for existing apps and an embeddable SDK for trusted Node.js applications. Alpha preview.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#112721"/><stop offset="1" stop-color="#142b33"/></linearGradient>
+    <linearGradient id="glow" x2="1" y2="1"><stop stop-color="#cbf698"/><stop offset="1" stop-color="#6fe4b8"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#94c9b0" opacity=".16"/></pattern>
+    <g id="mark"><rect width="42" height="42" rx="11" fill="url(#glow)"/><path d="M11 11h5v15h15v5H11z" fill="#153a2b"/><path d="M21 11h10v10h-4v-6h-6z" fill="#153a2b"/></g>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif"><rect width="1280" height="640" fill="url(#bg)"/><rect x="800" width="480" height="640" fill="url(#grid)"/><g transform="translate(76 64)"><rect width="42" height="42" rx="11" fill="url(#glow)"/><path d="M11 11h5v15h15v5H11z M21 11h10v10h-4v-6h-6z" fill="#163b2e"/></g><text x="132" y="94" font-size="31" font-weight="700" fill="#eff9f0" >LocalAgentKit</text><text x="78" y="172" font-size="12" font-weight="700" fill="#a4c1b9" letter-spacing="1.7">OPEN SOURCE    /    LOCAL AI</text><text x="70" y="282" font-size="108" font-weight="700" fill="#f2faf3" letter-spacing="-5">Your apps,</text><text x="70" y="391" font-size="104" font-weight="700" fill="#c4f39f" letter-spacing="-5">your local models.</text><text x="78" y="454" font-size="31" font-weight="400" fill="#c4d9cd" >A local text gateway for existing apps. An SDK for the ones you build.</text><path d="M78 504h1124" stroke="#476256"/><circle cx="84" cy="554" r="5" fill="#c4f39f"/><text x="102" y="561" font-size="21" font-weight="600" fill="#dcf2df" >OpenAI-compatible HTTP</text><text x="380" y="561" font-size="20" font-weight="400" fill="#6a9b83" >/</text><text x="418" y="561" font-size="21" font-weight="600" fill="#dcf2df" >Node.js · TypeScript</text><text x="665" y="561" font-size="20" font-weight="400" fill="#6a9b83" >/</text><text x="702" y="561" font-size="21" font-weight="600" fill="#dcf2df" >Apache-2.0 · Alpha</text></g>
 </svg>

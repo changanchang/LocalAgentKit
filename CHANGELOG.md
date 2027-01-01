@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1-alpha.1 — product overview and example application
+- Reorganized nine-language quickstarts around the two integration paths, with a real simulated dashboard tour and refreshed original project artwork.
+- Added the bilingual Scene Card example with both direct SDK and temporary scoped-key HTTP gateway paths, verified through the executable CLI in English and Chinese.
+- Added compatibility center for all 23 discovery candidates, bilingual FAQ, documentation portal and contributor starter tasks. No provider admission or API behavior changed.
+
 ## 0.6.0-alpha.1 — standalone gateway + embedded SDK
 - In-process Node.js / TypeScript API for explicitly authorized model access, no LocalAgentKit HTTP listener; compiled ESM and declarations.
 - HTTP and SDK share route, parameter, terminal and text validation; default simulated operation and real-account gates unchanged.

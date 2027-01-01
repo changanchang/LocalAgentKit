@@ -2,20 +2,55 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Français** · [Deutsch](README.de.md)
 
-**Testez votre application d’IA sur votre ordinateur, sans compte ni clé de fournisseur.** LocalAgentKit expose une API texte compatible avec OpenAI. Envoyez d’abord un message à `demo:echo`. Si vous disposez ensuite d’un modèle local de confiance, vous pourrez garder la même URL et sélectionner l’identifiant de ce modèle.
+**Reliez vos applications aux modèles que vous exécutez sur votre ordinateur.** Votre application accepte une API texte compatible avec OpenAI ? Indiquez-lui une adresse locale. Vous développez votre propre service en Node.js ? Appelez le SDK directement dans votre code. Les deux parcours se testent sans télécharger de modèle. Si le modèle choisi n’est pas disponible, vous obtenez une erreur ; votre texte n’est pas envoyé à un autre fournisseur.
 
-> Version alpha `v0.6.0-alpha.1`. `demo:echo` renvoie votre texte pour tester la connexion ; il ne génère pas de réponse avec un modèle d’IA. Le tableau de bord est disponible en anglais et en chinois.
+[Essayer la passerelle](#gateway) · [Intégrer le SDK](#sdk) · [Exemples](../examples.md) · [Compatibilité](../compatibility.md) · [Questions fréquentes](../faq.md) · [Télécharger](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)
 
-## Deux modes d’intégration
+> **v0.6.1-alpha.1 · Alpha** · Par défaut, `demo:echo` renvoie le texte reçu, sans inférence. La génération via un abonnement WorkBuddy, Codex ou un autre compte fournisseur est désactivée.
 
-Les applications existantes peuvent utiliser la passerelle HTTP autonome. Si vous développez votre propre backend Node.js / TypeScript, vous pouvez importer le SDK et appeler `generate` ou `stream` dans le même processus, sans serveur LocalAgentKit séparé. Les deux modes partagent les politiques de modèles et les adaptateurs ; les comptes d’abonnement restent désactivés. Votre application doit authentifier et autoriser ses utilisateurs.
+<img src="../images/hero.svg" alt="Deux façons de connecter une application : API locale et SDK intégré" width="760">
+
+## Quel mode choisir ?
+
+| Votre objectif | Mode | Du côté de l’application |
+| --- | --- | --- |
+| Tester un logiciel de chat que vous utilisez déjà | Passerelle HTTP | Renseignez l’URL compatible avec OpenAI, la clé d’application et le modèle |
+| Demander du texte depuis un outil d’écriture que vous développez | SDK intégré | Appelez une fonction dans votre service Node.js de confiance |
+
+Ces situations illustrent les deux modes ; elles ne constituent pas une certification de logiciels tiers. Le SDK évite l’appel HTTP à LocalAgentKit, mais pas la communication avec le serveur d’inférence. L’application hôte reste responsable de l’authentification et des droits de ses utilisateurs.
+
+<a id="gateway"></a>
+
+## Premier essai
+
+Il vous faut Node.js 22.18 ou ultérieur. Avec Git, utilisez les commandes ci-dessous. Aucune installation de dépendances ni compilation n’est nécessaire.
+
+```sh
+git clone https://github.com/changanchang/LocalAgentKit.git
+cd LocalAgentKit
+npm start
+```
+
+Sans Git, décompressez l’archive [**Source code**](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1) de la version et lancez `start.command` sur macOS, `start.bat` sur Windows ou `./start.sh` sur Linux. Il s’agit de scripts de démarrage, pas de programmes d’installation.
+
+1. Laissez le terminal ouvert. Ouvrez le [tableau de bord local](http://127.0.0.1:8318/), puis collez la **clé d’administration locale** affichée dans le terminal. Dans l’interface en anglais, cliquez sur **Connect & discover**.
+2. Sélectionnez `demo:echo` et envoyez `Bonjour`. Le résultat attendu est `[Demo: demo] Echo: Bonjour`. Cet essai ne consomme aucun crédit.
+3. Dans **Application keys**, sélectionnez `demo:echo` et créez une clé d’application. Copiez-la lorsqu’elle s’affiche. Elle n’autorise que ce modèle et devient inutilisable à son expiration, après révocation ou au redémarrage du service.
+
+![Essai de connexion avec des données simulées](../images/quickstart.gif)
+
+[Afficher la capture du tableau de bord (données simulées)](../images/dashboard-preview.png) · Le tableau de bord est disponible en anglais et en chinois simplifié.
+
+<a id="sdk"></a>
+
+## Intégrer le SDK à votre service Node.js
 
 [Installation et exemples du SDK](../sdk.md)
 
 Installez le paquet publié dans le répertoire de votre backend (sans installation globale) :
 
 ```sh
-npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
 ```
 
 ```js
@@ -26,27 +61,6 @@ try {
   console.log(out.text); // [Demo: demo] Echo: Hello
 } finally { await kit.close(); }
 ```
-
-## Premier essai
-
-Prérequis : Git et Node.js 22.18 ou version ultérieure. Aucune compilation ni installation de dépendances avec `npm install` n’est nécessaire pour démarrer.
-
-```sh
-git clone https://github.com/changanchang/LocalAgentKit.git
-cd LocalAgentKit
-npm start
-```
-
-1. Laissez le terminal ouvert. Ouvrez le [tableau de bord local](http://127.0.0.1:8318/), puis collez la **clé d’administration locale** affichée dans le terminal. Dans l’interface en anglais, cliquez sur **Connect & discover**.
-2. Sélectionnez `demo:echo` et envoyez `Bonjour`. Le résultat attendu est `[Demo: demo] Echo: Bonjour`. Cet essai ne consomme aucun crédit.
-3. Dans **Application keys**, sélectionnez `demo:echo` et créez une clé d’application. Copiez-la lorsqu’elle s’affiche. Elle n’autorise que ce modèle et devient inutilisable à son expiration, après révocation ou au redémarrage du service.
-
-<details>
-<summary>Voir le tableau de bord avec des données simulées</summary>
-
-![Voir le tableau de bord avec des données simulées](../images/dashboard-preview.png)
-
-</details>
 
 ## Connecter votre application
 

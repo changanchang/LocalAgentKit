@@ -2,20 +2,55 @@
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-**Prueba tu aplicación de IA en tu propio equipo, sin cuenta ni clave de un proveedor.** LocalAgentKit ofrece una API de texto compatible con OpenAI. Empieza enviando un mensaje a `demo:echo`; cuando tengas un modelo local de confianza, podrás usar la misma dirección de API y elegir su identificador.
+**Conecta tus aplicaciones con los modelos que ejecutas en tu equipo.** Si tu aplicación admite una API de texto compatible con OpenAI, dale una dirección local. Si desarrollas tu propio backend en Node.js, llama al SDK desde tu código. Puedes probar ambos caminos sin descargar un modelo. Si el modelo elegido no está disponible, se devuelve un error en lugar de reenviar el texto a otro proveedor.
 
-> Versión alfa `v0.6.0-alpha.1`. `demo:echo` repite el texto: sirve para probar la conexión, no para escribir respuestas con IA. El panel está disponible en inglés y chino.
+[Probar la pasarela](#gateway) · [Integrar el SDK](#sdk) · [Ejemplos](../examples.md) · [Compatibilidad](../compatibility.md) · [Preguntas frecuentes](../faq.md) · [Descargar](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)
 
-## Dos modos de integración
+> **v0.6.1-alpha.1 · Alpha** · El modelo predeterminado `demo:echo` devuelve el texto recibido, no una respuesta generada por IA. La generación con suscripciones de WorkBuddy, Codex y otros agentes está deshabilitada.
 
-Las aplicaciones existentes pueden usar la pasarela HTTP independiente. Si desarrollas tu propio backend Node.js / TypeScript, puedes importar el SDK y llamar a `generate` o `stream` dentro del mismo proceso, sin iniciar un servidor LocalAgentKit aparte. Ambos modos comparten políticas de modelos y adaptadores; las suscripciones de proveedores siguen deshabilitadas. Tu aplicación debe autenticar y autorizar a sus propios usuarios.
+<img src="../images/hero.svg" alt="Dos formas de conectar una aplicación: API local y SDK integrado" width="760">
+
+## Elige cómo conectarte
+
+| Quiero… | Opción | Qué cambia en mi aplicación |
+| --- | --- | --- |
+| Probar un cliente de chat que ya utilizo | Pasarela HTTP | Configuro la URL compatible con OpenAI, la clave de aplicación y el modelo |
+| Pedir texto desde una herramienta de escritura propia | SDK integrado | Llamo a una función en mi backend de Node.js de confianza |
+
+Son ejemplos de uso, no certificaciones de aplicaciones concretas. El SDK evita el salto HTTP a LocalAgentKit, pero no sustituye al servidor de inferencia. La aplicación anfitriona sigue a cargo de autenticar y autorizar a sus usuarios.
+
+<a id="gateway"></a>
+
+## Primera prueba
+
+Necesitas Node.js 22.18 o posterior. Si usas Git, ejecuta estos comandos; no se requiere instalar dependencias ni compilar.
+
+```sh
+git clone https://github.com/changanchang/LocalAgentKit.git
+cd LocalAgentKit
+npm start
+```
+
+Sin Git, descomprime el archivo [**Source code**](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1) de la versión y usa `start.command` en macOS, `start.bat` en Windows o `./start.sh` en Linux. Son scripts de inicio, no instaladores.
+
+1. Deja esa terminal abierta. Entra en [el panel local](http://127.0.0.1:8318/) y pega la **clave de administrador local** que aparece en la terminal. En el panel en inglés, pulsa **Connect & discover**.
+2. Selecciona `demo:echo` y envía `Hola`. Debes ver `[Demo: demo] Echo: Hola`. Esta prueba no consume créditos.
+3. En **Application keys**, elige `demo:echo` y crea una clave de aplicación. Cópiala en ese momento. Autoriza solo ese modelo y deja de servir cuando se revoca, caduca o reinicias el servicio.
+
+![Prueba de conexión con datos simulados](../images/quickstart.gif)
+
+[Ver captura del panel (datos simulados)](../images/dashboard-preview.png) · El panel está disponible en inglés y chino simplificado.
+
+<a id="sdk"></a>
+
+## Integrar el SDK en tu backend
 
 [Instalación y ejemplos del SDK](../sdk.md)
 
 Instala el paquete publicado en el directorio de tu backend (no es necesaria una instalación global):
 
 ```sh
-npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
 ```
 
 ```js
@@ -26,27 +61,6 @@ try {
   console.log(out.text); // [Demo: demo] Echo: Hello
 } finally { await kit.close(); }
 ```
-
-## Primera prueba
-
-Necesitas Git y Node.js 22.18 o posterior. Para ejecutar el proyecto no hacen falta `npm install` ni una compilación.
-
-```sh
-git clone https://github.com/changanchang/LocalAgentKit.git
-cd LocalAgentKit
-npm start
-```
-
-1. Deja esa terminal abierta. Entra en [el panel local](http://127.0.0.1:8318/) y pega la **clave de administrador local** que aparece en la terminal. En el panel en inglés, pulsa **Connect & discover**.
-2. Selecciona `demo:echo` y envía `Hola`. Debes ver `[Demo: demo] Echo: Hola`. Esta prueba no consume créditos.
-3. En **Application keys**, elige `demo:echo` y crea una clave de aplicación. Cópiala en ese momento. Autoriza solo ese modelo y deja de servir cuando se revoca, caduca o reinicias el servicio.
-
-<details>
-<summary>Ver el panel con datos simulados</summary>
-
-![Ver el panel con datos simulados](../images/dashboard-preview.png)
-
-</details>
 
 ## Conectar tu aplicación
 

@@ -1,9 +1,9 @@
 {
   "name": "localagentkit",
-  "version": "0.6.0-alpha.1",
+  "version": "0.6.1-alpha.1",
   "private": true,
   "type": "module",
-  "description": "Local-first AI Agent toolkit: OpenAI-compatible text gateway and embeddable Node.js/TypeScript SDK (alpha)",
+  "description": "Connect apps to local AI: OpenAI-compatible text gateway and embeddable TypeScript SDK (alpha)",
   "engines": {
     "node": ">=22.18.0"
   },
@@ -51,7 +51,14 @@
     "docs/roadmap.md",
     "dist/",
     "tsconfig.sdk.json",
-    "docs/sdk.md"
+    "docs/sdk.md",
+    "examples/",
+    "docs/examples.md",
+    "docs/compatibility.md",
+    "docs/faq.md",
+    "docs/index.html",
+    "docs/site.css",
+    "docs/site.js"
   ],
   "repository": {
     "type": "git",

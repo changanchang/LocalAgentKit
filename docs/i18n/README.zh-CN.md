@@ -1,35 +1,34 @@
 # LocalAgentKit
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+**把本机的 AI 能力，接到你正在用或正在做的应用里。** 现成的文本应用可以填一个 OpenAI 兼容地址；自己的 Node.js 后端可以直接调用 SDK。两种方式都由你选定模型。如果它不能处理请求，LocalAgentKit 会报错，不会把内容转给另一家服务。
 
-**把你的 AI 应用接到一个本机文本 API。** 只要应用能设置 OpenAI 兼容地址，就能先用模拟模型检查连接，再按需接入自己管理的本地推理服务。第一次运行不需要下载模型，也不用厂商 API 密钥。
+[**试跑演示**](#快速开始) · [**在项目中嵌入 SDK**](#内嵌-sdk) · [**看接入示例**](../examples.md) · [**下载**](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)
 
-> **v0.6.0-alpha.1** · 23 个是 PATH 中的候选检测项，不是 23 个已接通的模型。检测不会运行 CLI，不验证登录、额度或会员权益。WorkBuddy、Codex 等订阅账号目前不能用于生成。
+[English](../../README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+
+<img src="../images/hero.svg" alt="LocalAgentKit：现有应用走本机网关，自研后端可嵌入 SDK" width="760">
+
+**当前是 v0.6.1-alpha.1。** 第一次试用无需厂商账号，也不必下载模型：内置演示会原样回显输入。三个可选本地推理适配器已通过模拟服务测试，尚待真实模型验收。WorkBuddy、Codex 等会员账号未开放生成。[查看支持状态 ↓](#支持状态)
 
 ## 两种接入模式
 
-已安装的 AI 应用可以使用独立 HTTP 网关；如果你在开发 Node.js / TypeScript 后端，也可以直接导入嵌入式 SDK，在同一个进程中调用 `generate` 和 `stream`，无需单独启动 LocalAgentKit 服务。SDK 和网关共用模型授权及适配器，真实会员账号仍未开放；宿主应用需要自行负责认证和权限控制。
+| 你的情况 | 怎么选 | 需要做什么 |
+| --- | --- | --- |
+| 已有聊天或写作客户端，设置里能填自定义模型地址 | [本机网关](#连接你的应用) | 在客户端填写地址、应用密钥和模型 ID。受支持的纯文本请求不必改客户端代码。 |
+| 你在开发自己的 Node.js / TypeScript 后端 | [内嵌 SDK](#内嵌-sdk) | 直接调用库函数，不用另外运行 LocalAgentKit 网关；由你的应用负责用户身份和权限。 |
 
-[查看 SDK 安装与代码示例](../sdk.md)
-
-在自己的后端项目目录中安装发布包（不需要全局安装）：
+**用同一个写作小程序，试出两种模式的区别。** [场景卡示例](../examples.md)把虚构的地点、目标和转折整理成 Markdown。在源码目录执行下面两行，对比输出的接入回执：第一行在进程内调用 SDK；第二行临时启动网关，给这个请求签发一把专用密钥。
 
 ```sh
-npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+node examples/scene-card.mjs sdk --lang zh
+node examples/scene-card.mjs gateway --lang zh
 ```
 
-```js
-import { createLocalAgentKit } from "localagentkit";
-const kit = await createLocalAgentKit();
-try {
-  const out = await kit.generate({ model: "demo:echo", messages: [{ role: "user", content: "Hello" }] });
-  console.log(out.text); // [Demo: demo] Echo: Hello
-} finally { await kit.close(); }
-```
+两次回执都来自 `demo:echo`，不是模型创作的小说。这验证的是接入方式，不是第三方小说助手的完整流程。依赖向量检索的知识库也超出当前支持范围。
 
 ## 快速开始
 
-需要 Git 和 Node.js 22.18 或以上版本。启动不需要安装项目依赖或构建。
+先装好 **[Node.js](https://nodejs.org/) 22.18 或更高版本**。装有 Git 的电脑直接运行：
 
 ```sh
 git clone https://github.com/changanchang/LocalAgentKit.git
@@ -37,54 +36,74 @@ cd LocalAgentKit
 npm start
 ```
 
-1. 终端不要关闭。在浏览器打开 **http://127.0.0.1:8318/**，输入终端显示的本次管理员密钥，连接管理台。该密钥不要交给其他应用。
-2. 选中模拟模型 `demo:echo`，发送 **`你好`**
+不需要构建、Docker 或 `npm install`。不用 Git 也行：下载[发布页](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.1-alpha.1)中的 **Source code** 并解压，macOS 打开 `start.command`，Windows 打开 `start.bat`，Linux 执行 `./start.sh`。这些是启动脚本，不是桌面安装包。
 
-预期回复：**`[Demo: demo] Echo: 你好`**。这是本机回显，不是模型推理，不消耗会员额度。
+1. 保持终端开启，打开 **[本机管理台](http://127.0.0.1:8318/)**。粘贴终端显示的**本机管理员密钥**，点「连接并发现」。
+2. 选择 `demo:echo`，输入 `你好`，点「发送模拟请求」。成功时会看到 **`[Demo: demo] Echo: 你好`**。
+3. 收到回显表示连接已打通，**不是大模型在回答**。要使用自己的真实模型，先看[本地推理服务配置](../usage.md#local-runtimes)。
 
-<details><summary>查看管理台截图（模拟数据）</summary>
+![管理台操作演示，使用模拟数据](../images/quickstart.gif)
 
-![查看管理台截图（模拟数据）](../images/dashboard-preview.png)
-
-</details>
+[查看管理台静态截图](../images/dashboard-preview.png) · [运行接入示例](../examples.md) · [排查端口、密钥或权限问题](../usage.md)
 
 ## 连接你的应用
 
-在管理台的「应用密钥」中明确选择 `demo:echo`，点击「生成应用密钥」，复制只显示一次的密钥。然后在受信任的本机应用中填写：
+保持网关运行。在管理台的「应用密钥」中选定 `demo:echo`，为客户端生成一把专用密钥，签发时复制。**不要把管理员密钥填进其他应用。**
 
-| 字段 | 值 |
+| 客户端设置 | 填什么 |
 | --- | --- |
+| 提供方类型 | OpenAI 兼容 |
 | Base URL | `http://127.0.0.1:8318/v1` |
-| API Key | 刚生成的应用密钥，不是管理员密钥或厂商密钥 |
-| Model ID | `demo:echo`（必须与密钥授权的模型完全一致） |
+| API Key | 刚生成的应用密钥，不是厂商密钥 |
+| Model ID | `demo:echo` |
 
-也可以在第二个终端（Bash 或 zsh）中执行以下示例，在提示后粘贴应用密钥。输入不会回显。
+支持列出已授权模型，以及通过 `/v1/chat/completions`、无状态 `/v1/responses` 获取一次性或流式文本。OpenAI JavaScript SDK 与 LangChain ChatOpenAI 已通过独立的**模拟文本测试**。暂不支持工具调用、原生结构化输出、向量嵌入或多模态输入。[查看 HTTP 调用示例和范围](../usage.md#application-api)
+
+## 内嵌 SDK
+
+在受信任的 Node.js 22.18+ 后端中使用 ESM。以下命令安装 GitHub 发布页的预编译包，不从 npm 公共包仓库取包：
 
 ```sh
-{
-  printf '应用密钥: '
-  IFS= read -rs LAK_KEY; printf '\n'
-  printf 'Authorization: Bearer %s\n' "$LAK_KEY" | curl -fsS -H @- http://127.0.0.1:8318/v1/chat/completions \
-    -H 'Content-Type: application/json' \
-    -d '{"model":"demo:echo","messages":[{"role":"user","content":"你好"}]}'
-  unset LAK_KEY
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.1-alpha.1/localagentkit-0.6.1-alpha.1.tgz
+```
+
+保存为 `hello.mjs`，运行 `node hello.mjs`：
+
+```js
+import { createLocalAgentKit } from 'localagentkit';
+
+const kit = await createLocalAgentKit();
+try {
+  const reply = await kit.generate({
+    model: 'demo:echo',
+    messages: [{ role: 'user', content: '你好' }],
+  });
+  console.log(reply.text); // [Demo: demo] Echo: 你好
+} finally {
+  await kit.close();
 }
 ```
 
-查看返回 JSON 的 `choices[0].message.content`。应用密钥默认有效 24 小时，可独立设置并发及请求限额。撤销会取消该密钥进行中的生成；重启网关后，所有应用密钥失效。
+这段代码不会打开 HTTP 监听端口。两种模式使用相同的模型 ID 和提供方准入规则。[查看流式返回、取消和本地模型配置](../sdk.md)
 
-## 哪些功能可以使用？
+## 支持状态
 
-纯文本 Chat Completions、无状态 Responses、SSE 流式输出、模型列表和单模型应用授权。暂不支持工具调用、结构化响应、图片、文件和嵌入向量。
+| 来源 | 可发现什么 | 文本生成和流式输出 | 目前的验证依据 |
+| --- | --- | --- | --- |
+| 内置 Demo、Studio | 就绪的模拟模型 | **模拟可用** | 确定性回显及流式行为，无需账号 |
+| Ollama | 配置后通过检查的本地模型 | **手动启用** | 模拟服务；必须确认云功能已关闭，且模型来源为本机 |
+| llama.cpp | 一个明确配置的本地模型 | **手动启用** | 模拟服务；使用者须确认是可信的本机单模型进程 |
+| MLX-LM server v2 | 一个明确配置的本地模型 | **实验性** | 模拟服务；仅针对已审查的 v2 协议，须由使用者确认运行条件 |
+| WorkBuddy、Codex、OpenCode 等账号型 Agent | 仅检查 PATH 中的候选命令名 | **未开放** | 具体用途授权和安全隔离尚未确认 |
 
-Ollama 需要网关验证服务端已关闭云端功能；llama.cpp 和实验性 MLX-LM server v2 要求使用者确认是可信的本机单模型服务。三种适配器均为显式启用，只通过了模拟服务的协议测试，尚待真实模型与硬件验收。不会自动下载、启动或切换模型。
+目录包含 **23 个候选提供方，不是 23 个可调用的接入**。发现命令不等于已登录、已获授权或有可用额度；探测也不会执行这些命令。[完整候选列表和验证依据](../provider-matrix.md)
 
-## 遇到问题
+## 隐私与参与
 
-- 端口已占用：用 `npm start -- --port 8319` 启动，同时修改浏览器地址和应用的 Base URL。
-- 401 或无权使用模型：重新签发已过期、撤销或因重启失效的密钥；检查模型 ID 是否带有正确的来源前缀。
-- 只在本机使用；不要把端口暴露到公网。网关不持久化请求正文；真实推理服务的日志仍需单独检查。
+网关只监听本机回环地址，请勿暴露到公网。每个客户端的密钥可单独设限、到期和撤销。LocalAgentKit 不持久化提示词或回复；自己启用的模型服务可能有独立的日志设置。[安全说明](../../SECURITY.md)
 
-管理台目前只有中文和英文。其他语言仅提供文档翻译。
+预览版的管理台支持简体中文和英文。想参与，可以用虚构输入复现一个启动问题、核对翻译，或补充一个提供方的公开授权依据。请不要提交密钥、账号材料或私人提示词。
 
-[完整使用指南](../usage.md) · [候选列表](../provider-matrix.md) · [后续计划](../roadmap.md) · [安全与私密报告](../../SECURITY.md) · [参与贡献](../../CONTRIBUTING.md) · [Apache-2.0 许可证](../../LICENSE)
+[完整兼容矩阵](../compatibility.md) · [常见问题](../faq.md) · [完整用法](../usage.md) · [架构](../architecture.md) · [路线图](../roadmap.md) · [更新记录](../../CHANGELOG.md) · [贡献指南](../../CONTRIBUTING.md) · [Apache-2.0](../../LICENSE)
+
+[双语文档站源码](../index.html)可在下载源码后使用浏览器本地打开，不会启动网关或连接模型提供方。

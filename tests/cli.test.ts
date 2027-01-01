@@ -35,7 +35,7 @@ test('actual CLI entry uses explicit config, loopback and supplied key only, the
   for(let i=0;i<100&&!stdout.includes('Dashboard:');i++){if(child.exitCode!==null)break;await sleep(30);}
   assert.match(stdout,/Dashboard: http:\/\/127\.0\.0\.1:/);assert.equal(stdout.includes(key),false);assert.equal(stderr.includes(key),false);
   const r=await fetch('http://127.0.0.1:'+port+'/api/status',{headers:{Authorization:'Bearer '+key}});
-  assert.equal(r.status,200);const s=await r.json();assert.equal(s.localInferenceEnabled,false);assert.equal(s.runtime.version,'0.6.0-alpha.1');
+  assert.equal(r.status,200);const s=await r.json();assert.equal(s.localInferenceEnabled,false);assert.equal(s.runtime.version,'0.6.1-alpha.1');
   const catalog=await (await fetch('http://127.0.0.1:'+port+'/v1/models',{headers:{Authorization:'Bearer '+key}})).json();
   assert.ok(catalog.data.every((m:any)=>m.id.startsWith('demo:')||m.id.startsWith('studio:')));
   child.kill('SIGTERM');const exit=await exited;

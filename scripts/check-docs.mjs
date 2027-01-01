@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'pt-BR', 'fr', 'de'];
 const localized = locales.map(locale => `docs/i18n/README.${locale}.md`);
-const guides = ['README.md', ...localized, 'docs/usage.md', 'docs/sdk.md', 'docs/roadmap.md', 'docs/i18n/TRANSLATING.md'];
+const guides = ['README.md', ...localized, 'docs/usage.md', 'docs/sdk.md', 'docs/roadmap.md', 'docs/i18n/TRANSLATING.md', 'docs/examples.md', 'docs/compatibility.md', 'docs/faq.md', 'docs/index.html'];
 const entry = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const errors = [];
 let checkedLinks = 0;
@@ -21,7 +21,12 @@ for (const name of guides) {
   ];
   for (const raw of references) {
     if (/^(?:https?:|mailto:|#)/i.test(raw)) continue;
-    const [file, anchor] = raw.split('#', 2);
+    const [target, anchor] = raw.split('#', 2);
+    const [file, query] = target.split('?', 2);
+    if (!file && name === 'docs/index.html' && /^(lang=en|lang=zh)$/.test(query ?? '') && !anchor) {
+      checkedLinks++;
+      continue;
+    }
     const decoded = decodeURIComponent(file);
     const destination = resolve(dirname(path), decoded);
     const rel = relative(root, destination);
@@ -58,12 +63,19 @@ for (const name of guides) {
   }
 }
 
-for (const required of ['docs/usage.md', 'docs/sdk.md', 'docs/i18n/', 'docs/roadmap.md', 'docs/images/']) {
+for (const required of ['docs/usage.md', 'docs/sdk.md', 'docs/i18n/', 'docs/roadmap.md', 'docs/images/', 'examples/', 'docs/examples.md', 'docs/compatibility.md', 'docs/faq.md', 'docs/index.html', 'docs/site.css', 'docs/site.js']) {
   if (!entry.files.includes(required)) errors.push(`Source distribution excludes ${required}`);
+}
+const providerSource = await readFile(resolve(root, 'src/core/providers.ts'), 'utf8');
+const candidateIds = [...providerSource.matchAll(/\{ id: '([^']+)', category: '/g)].map(match => match[1]);
+const compatibility = await readFile(resolve(root, 'docs/compatibility.md'), 'utf8');
+const documentedIds = [...compatibility.matchAll(/^\| [^|]+ \| `([^`]+)` \| PATH \|/gm)].map(match => match[1]);
+if (candidateIds.length !== 23 || documentedIds.length !== candidateIds.length || new Set(documentedIds).size !== candidateIds.length || candidateIds.some(id => !documentedIds.includes(id))) {
+  errors.push('Compatibility center has drifted from the closed provider catalog.');
 }
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`Documentation checked: ${localized.length + 1} languages, ${checkedLinks} relative links, distribution contract.`);
+  console.log(`Documentation checked: ${localized.length + 1} languages, ${checkedLinks} relative links, distribution and ${candidateIds.length}-candidate catalog contracts.`);
 }
