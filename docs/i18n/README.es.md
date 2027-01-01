@@ -4,7 +4,28 @@
 
 **Prueba tu aplicación de IA en tu propio equipo, sin cuenta ni clave de un proveedor.** LocalAgentKit ofrece una API de texto compatible con OpenAI. Empieza enviando un mensaje a `demo:echo`; cuando tengas un modelo local de confianza, podrás usar la misma dirección de API y elegir su identificador.
 
-> Versión alfa `v0.5.0-alpha.1`. `demo:echo` repite el texto: sirve para probar la conexión, no para escribir respuestas con IA. El panel está disponible en inglés y chino.
+> Versión alfa `v0.6.0-alpha.1`. `demo:echo` repite el texto: sirve para probar la conexión, no para escribir respuestas con IA. El panel está disponible en inglés y chino.
+
+## Dos modos de integración
+
+Las aplicaciones existentes pueden usar la pasarela HTTP independiente. Si desarrollas tu propio backend Node.js / TypeScript, puedes importar el SDK y llamar a `generate` o `stream` dentro del mismo proceso, sin iniciar un servidor LocalAgentKit aparte. Ambos modos comparten políticas de modelos y adaptadores; las suscripciones de proveedores siguen deshabilitadas. Tu aplicación debe autenticar y autorizar a sus propios usuarios.
+
+[Instalación y ejemplos del SDK](../sdk.md)
+
+Instala el paquete publicado en el directorio de tu backend (no es necesaria una instalación global):
+
+```sh
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+```
+
+```js
+import { createLocalAgentKit } from "localagentkit";
+const kit = await createLocalAgentKit();
+try {
+  const out = await kit.generate({ model: "demo:echo", messages: [{ role: "user", content: "Hello" }] });
+  console.log(out.text); // [Demo: demo] Echo: Hello
+} finally { await kit.close(); }
+```
 
 ## Primera prueba
 

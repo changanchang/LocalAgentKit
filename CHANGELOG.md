@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-alpha.1 — standalone gateway + embedded SDK
+- In-process Node.js / TypeScript API for explicitly authorized model access, no LocalAgentKit HTTP listener; compiled ESM and declarations.
+- HTTP and SDK share route, parameter, terminal and text validation; default simulated operation and real-account gates unchanged.
+- SDK lifecycle, cancellation and resource limits; isolated consumer package smoke test. Updated nine-language overview and SDK usage.
+
 ## 0.5.0-alpha.1 — first public source preview
 - Apache-2.0 source release; GitHub repository with bilingual documentation and CI configuration.
 - Independent application request budgets: concurrency, rolling attempts, total attempts, optional output limit and label; bilingual controls and process-only counters.

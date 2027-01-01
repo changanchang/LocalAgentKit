@@ -4,7 +4,28 @@
 
 **手元の AI アプリから、ひとつのテキスト API を使う。** OpenAI 互換の接続先を設定できるアプリなら、まず模擬モデルで接続を確認し、必要に応じて自分のローカル推論サーバーを選べます。最初の動作確認にモデルのダウンロードやプロバイダーの API キーは不要です。
 
-> **v0.5.0-alpha.1** · 検出対象は 23 候補ありますが、23 種類のモデルを呼び出せるわけではありません。PATH 上の実行ファイル名を調べるだけで、CLI の実行、ログイン確認、利用権や無料枠の確認は行いません。WorkBuddy や Codex などのサブスクリプションを使った生成は無効です。
+> **v0.6.0-alpha.1** · 検出対象は 23 候補ありますが、23 種類のモデルを呼び出せるわけではありません。PATH 上の実行ファイル名を調べるだけで、CLI の実行、ログイン確認、利用権や無料枠の確認は行いません。WorkBuddy や Codex などのサブスクリプションを使った生成は無効です。
+
+## 2 つの統合方法
+
+既存の AI アプリには独立した HTTP ゲートウェイを使用できます。Node.js / TypeScript のバックエンドを開発する場合は、組み込み SDK を直接読み込み、同じプロセスから `generate` と `stream` を呼び出せます。別の LocalAgentKit サーバーは不要です。モデルの許可ルールとアダプターは共通で、プロバイダーの契約アカウントは引き続き無効です。呼び出し元の認証・認可はホストアプリが担当します。
+
+[SDK のインストールとコード例](../sdk.md)
+
+自分のバックエンドプロジェクト内で公開パッケージをインストールします（グローバルインストールは不要）：
+
+```sh
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+```
+
+```js
+import { createLocalAgentKit } from "localagentkit";
+const kit = await createLocalAgentKit();
+try {
+  const out = await kit.generate({ model: "demo:echo", messages: [{ role: "user", content: "Hello" }] });
+  console.log(out.text); // [Demo: demo] Echo: Hello
+} finally { await kit.close(); }
+```
 
 ## 最初の応答を受け取る
 

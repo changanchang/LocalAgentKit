@@ -13,3 +13,7 @@ config.local.json
 # Local-only handoff and acceptance records (not distributed)
 /HANDOFF.md
 /docs/local-acceptance-*.md
+
+# Generated SDK build and local package artifacts
+/dist/
+/localagentkit-*.tgz

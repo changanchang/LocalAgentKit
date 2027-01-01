@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'pt-BR', 'fr', 'de'];
 const localized = locales.map(locale => `docs/i18n/README.${locale}.md`);
-const guides = ['README.md', ...localized, 'docs/usage.md', 'docs/roadmap.md', 'docs/i18n/TRANSLATING.md'];
+const guides = ['README.md', ...localized, 'docs/usage.md', 'docs/sdk.md', 'docs/roadmap.md', 'docs/i18n/TRANSLATING.md'];
 const entry = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const errors = [];
 let checkedLinks = 0;
@@ -58,7 +58,7 @@ for (const name of guides) {
   }
 }
 
-for (const required of ['docs/usage.md', 'docs/i18n/', 'docs/roadmap.md', 'docs/images/']) {
+for (const required of ['docs/usage.md', 'docs/sdk.md', 'docs/i18n/', 'docs/roadmap.md', 'docs/images/']) {
   if (!entry.files.includes(required)) errors.push(`Source distribution excludes ${required}`);
 }
 if (errors.length) {

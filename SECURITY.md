@@ -11,3 +11,7 @@ Please use GitHub’s [private vulnerability reporting](https://github.com/chang
 若发现漏洞，请使用虚构数据构造最小复现，不要公开任何认证信息。暂不支持网络公开部署。
 
 Optional explicitly allowed local HTTP browser origins may access only exact v1 endpoints with scoped application keys, never management endpoints or administrator credentials. No CORS credentials or public origins; untrusted local origins remain a risk, so leave the allowlist empty unless necessary.
+
+## Embedded SDK trust boundary
+
+The in-process SDK does not start an HTTP listener, create bearer keys or enforce CORS. The host application must authenticate and authorize its own callers, restrict exact model IDs and keep startup provider configuration trusted. Resource bounds and the shared provider gates still apply. The SDK is not a sandbox for arbitrary same-process code; do not expose it directly to untrusted browser or remote requests. Local daemon privacy and operator attestation remain separate trust boundaries.

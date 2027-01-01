@@ -12,7 +12,7 @@ body:
     attributes:
       label: "Version and environment / 版本与环境"
       description: "Release tag or commit, OS, Node version, and client. No username or paths."
-      placeholder: "v0.5.0-alpha.1; macOS; Node 22.23.1; dashboard"
+      placeholder: "v0.6.0-alpha.1; macOS; Node 22.23.1; dashboard"
     validations:
       required: true
   - type: dropdown
@@ -22,6 +22,7 @@ body:
       options:
         - "Launch or dashboard / 启动或控制台"
         - "Demo model or text API / 模拟模型或文本 API"
+        - "Embedded Node.js/TypeScript SDK / 内嵌 SDK"
         - "Agent discovery (no generation) / Agent 检测（不推理）"
         - "Opt-in local runtime / 手动启用的本地推理服务"
         - "Application key or limit / 应用密钥或限额"

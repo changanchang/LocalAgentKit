@@ -2,12 +2,13 @@
 
 This is a working list, not a release schedule. **Available** means implemented in the public alpha; **next** means a result we still need to verify. No provider permission, quota, delivery date or future feature is implied.
 
-## Available in v0.5.0-alpha.1 / 已实现
+## Available in v0.6.0-alpha.1 / 已实现
 
 | Area | What works | Boundary |
 | --- | --- | --- |
 | First run | Local dashboard, English/Chinese UI, deterministic demo sources, no runtime packages to install | Node.js 22.18+; demo output is not an LLM answer. |
 | App integration | Model list/retrieve, text Chat Completions and stateless text Responses, streaming, cancellation and per-app limits | No tool calls, files, embeddings, persistent Responses history or native structured-output guarantee. |
+| Embedded SDK | Direct in-process Node.js/TypeScript API, discovery, generation and streamed events, shared route policies, compiled ESM/declarations | Trusted backend only; application auth is the host’s responsibility. No vendor account access. |
 | Discovery | Read-only PATH checks for 23 candidates, with distinct source IDs | Does not run their binaries or prove login, quota, authorization or model availability. |
 | Local inference adapters | Opt-in Ollama; operator-attested llama.cpp; experimental MLX-LM server v2 | Local protocol paths tested against synthetic fixtures. No real-model acceptance claim. |
 | Development | Apache-2.0 source and a Node 22/24 CI matrix on macOS, Ubuntu and Windows | CI is not an installer, GUI or hardware acceptance test. |

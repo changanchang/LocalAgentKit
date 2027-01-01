@@ -1,6 +1,6 @@
 # Detailed usage / 详细使用手册
 
-[Back to the project overview](../README.md) · [Documentation languages](i18n/TRANSLATING.md)
+[Back to the project overview](../README.md) · [Embedded SDK alternative](sdk.md) · [Documentation languages](i18n/TRANSLATING.md)
 
 ## Quick start / 快速开始
 

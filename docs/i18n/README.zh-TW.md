@@ -4,7 +4,28 @@
 
 **讓你的 AI 應用程式共用一個本機文字 API。** 如果應用程式能設定自訂的 OpenAI 相容端點，就能先用模擬模型測試連線，再視需要啟用自己的本機推論服務。第一次試用不必下載模型，也不需要供應商的 API 金鑰。
 
-> **v0.5.0-alpha.1** · 目錄中的 23 個是 PATH 偵測候選項目，不是 23 個可呼叫的整合。偵測不會執行 CLI，也不能確認已登入、有使用權或有免費額度。WorkBuddy、Codex 等訂閱帳號目前無法用於生成。
+> **v0.6.0-alpha.1** · 目錄中的 23 個是 PATH 偵測候選項目，不是 23 個可呼叫的整合。偵測不會執行 CLI，也不能確認已登入、有使用權或有免費額度。WorkBuddy、Codex 等訂閱帳號目前無法用於生成。
+
+## 兩種整合模式
+
+現有 AI 應用可使用獨立 HTTP 閘道；若自行開發 Node.js / TypeScript 後端，也可直接匯入內嵌 SDK，在相同程序中呼叫 `generate` 與 `stream`，無需另外啟動 LocalAgentKit 服務。兩種模式共用模型授權與配接器，會員帳號仍未開放；宿主應用需自行負責驗證與權限控制。
+
+[查看 SDK 安裝與程式碼範例](../sdk.md)
+
+在自己的後端專案目錄中安裝發佈套件（不需全域安裝）：
+
+```sh
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+```
+
+```js
+import { createLocalAgentKit } from "localagentkit";
+const kit = await createLocalAgentKit();
+try {
+  const out = await kit.generate({ model: "demo:echo", messages: [{ role: "user", content: "Hello" }] });
+  console.log(out.text); // [Demo: demo] Echo: Hello
+} finally { await kit.close(); }
+```
 
 ## 快速開始
 

@@ -11,8 +11,8 @@
   <path d="M28 23v41h29 M44 23h20v20 M64 23L43 44" fill="none" stroke="#132b32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
  </g>
  <text x="90" y="272" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="700" letter-spacing="-3" fill="#f1faf6">LocalAgentKit</text>
- <text x="94" y="329" font-family="Arial,Helvetica,sans-serif" font-size="32" fill="#b9d6d4">OpenAI-compatible text gateway</text>
- <text x="94" y="373" font-family="Arial,Helvetica,sans-serif" font-size="25" fill="#8eafb1">Local-first · permission-aware · open source</text>
+ <text x="94" y="329" font-family="Arial,Helvetica,sans-serif" font-size="32" fill="#b9d6d4">OpenAI-compatible gateway + embedded SDK</text>
+ <text x="94" y="373" font-family="Arial,Helvetica,sans-serif" font-size="25" fill="#8eafb1">Node.js / TypeScript · permission-aware · open source</text>
  <g transform="translate(94 442)" font-family="Arial,Helvetica,sans-serif">
   <rect width="324" height="82" rx="14" fill="#203741" stroke="#3b5964"/>
   <circle cx="25" cy="25" r="5" fill="#6be6b8"/>

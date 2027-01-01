@@ -1,6 +1,6 @@
 <div align="center">
 
-<img alt="LocalAgentKit — one local gateway, explicit model access" src="docs/images/hero.svg" width="900">
+<img alt="LocalAgentKit — one core, two integration modes" src="docs/images/hero.svg" width="900">
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2176ae.svg)](LICENSE)
 [![Cross-platform CI](https://github.com/changanchang/LocalAgentKit/actions/workflows/ci.yml/badge.svg)](https://github.com/changanchang/LocalAgentKit/actions/workflows/ci.yml)
@@ -9,18 +9,29 @@
 
 **English** · [简体中文](docs/i18n/README.zh-CN.md) · [繁體中文](docs/i18n/README.zh-TW.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [Español](docs/i18n/README.es.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md)
 
-[Quick start](#quick-start) · [Connect an app](#connect-an-app) · [Provider status](#provider-status) · [Documentation](#documentation) · [Roadmap](docs/roadmap.md) · [Releases](https://github.com/changanchang/LocalAgentKit/releases)
+[Quick start](#quick-start) · [Connect an app](#connect-an-app) · [Embedded SDK](#embedded-sdk) · [Provider status](#provider-status) · [Documentation](#documentation) · [Roadmap](docs/roadmap.md) · [Releases](https://github.com/changanchang/LocalAgentKit/releases)
 
 </div>
 
 # LocalAgentKit
 
-**A local-first, permission-aware OpenAI-compatible text gateway for AI applications.** Connect an application that accepts a custom API base URL to one consistent local interface, select a model explicitly and give each client its own restricted key.
+**A local-first, permission-aware AI Agent toolkit: an OpenAI-compatible gateway and an embeddable Node.js/TypeScript SDK.** Use the gateway with existing AI applications, or import the SDK directly into a trusted backend. Both use the shared model registry and reviewed adapters without silently switching providers.
 
 No runtime dependencies. No vendor login required for the built-in demo. The dashboard is available in English and Simplified Chinese, with documentation in nine languages.
 
 > [!IMPORTANT]
-> **Alpha preview · v0.5.0-alpha.1.** Default mode uses deterministic simulated models, not AI inference. Three opt-in local-runtime adapters are implemented and verified with synthetic servers; real hardware/model acceptance is pending. WorkBuddy, Codex, OpenCode and other account-based Agent generation remains disabled pending provider permission and isolation. No free API or transferable subscription entitlement is promised.
+> **Alpha preview · v0.6.0-alpha.1.** Default mode uses deterministic simulated models, not AI inference. Three opt-in local-runtime adapters are implemented and verified with synthetic servers; real hardware/model acceptance is pending. WorkBuddy, Codex, OpenCode and other account-based Agent generation remains disabled pending provider permission and isolation. No free API or transferable subscription entitlement is promised.
+
+## Two integration modes
+
+| Mode | Standalone HTTP gateway | Embedded SDK |
+| --- | --- | --- |
+| Choose for | Existing AI apps in any language | Your own trusted Node.js/TypeScript backend |
+| Interface | OpenAI-compatible HTTP / SSE | Direct in-process async API |
+| LocalAgentKit server | Required | **Not required** |
+| Access controls | Model-scoped application keys and budgets | Host application authentication + SDK resource limits |
+
+Both use the same provider policy and local adapters. Embedding removes the gateway HTTP hop, not the selected daemon's transport or vendor permission requirements. [Why and how to use each mode →](docs/sdk.md)
 
 ## Why LocalAgentKit?
 
@@ -110,6 +121,27 @@ Remove-Variable key, headers
 
 The official OpenAI JavaScript SDK and LangChain ChatOpenAI passed isolated **plain-text simulated** tests. This does not guarantee full compatibility with any application or workflow. [Detailed API examples, limits and CORS setup →](docs/usage.md#application-api)
 
+## Embedded SDK
+
+Developing an app yourself? Use LocalAgentKit as a library instead of starting another service. Install the compiled SDK archive from the [Alpha release](https://github.com/changanchang/LocalAgentKit/releases/tag/v0.6.0-alpha.1) or build it from source; see the [SDK guide](docs/sdk.md).
+
+```js
+import { createLocalAgentKit } from 'localagentkit';
+
+const kit = await createLocalAgentKit();
+try {
+  const result = await kit.generate({
+    model: 'demo:echo',
+    messages: [{ role: 'user', content: 'Hello from my app' }],
+  });
+  console.log(result.text);
+} finally {
+  await kit.close();
+}
+```
+
+Direct async generation and streaming, discovery, exact model IDs and cancellation are supported. No LocalAgentKit listener or bearer key is created. Your application must enforce its own caller authorization; SDK configuration belongs to trusted startup code. Node.js 22.18+ and ESM only. The public npm registry is not used. All account-based Agent generation remains blocked in both modes.
+
 ## Provider status
 
 | Provider | Discovery | Generation status |
@@ -138,6 +170,7 @@ Read [SECURITY.md](SECURITY.md) before exposing any additional local integration
 
 | Resource | What's inside |
 | --- | --- |
+| [Embedded SDK](docs/sdk.md) | Build/install, async generation, streaming, cancellation and host policy |
 | [Detailed usage](docs/usage.md) | All local runtime setup, API examples, limits, CORS and diagnostics |
 | [Architecture](docs/architecture.md) | Registry, adapters, request lifecycle, policy and credentials |
 | [Provider matrix](docs/provider-matrix.md) | Candidate catalog, terms, isolation evidence and current blockers |
@@ -155,7 +188,7 @@ npm ci --ignore-scripts
 npm run verify
 ```
 
-The initial public source commit passed all six CI combinations (Windows/macOS/Linux × Node 22/24), with 152 automated tests on the local Mac. See [CI](https://github.com/changanchang/LocalAgentKit/actions). Submit a [bug report](https://github.com/changanchang/LocalAgentKit/issues/new/choose) with synthetic fixtures only; report security issues through [private vulnerability reporting](https://github.com/changanchang/LocalAgentKit/security/advisories/new).
+The initial public source commit passed all six CI combinations (Windows/macOS/Linux × Node 22/24). Current results are available in CI. See [CI](https://github.com/changanchang/LocalAgentKit/actions). Submit a [bug report](https://github.com/changanchang/LocalAgentKit/issues/new/choose) with synthetic fixtures only; report security issues through [private vulnerability reporting](https://github.com/changanchang/LocalAgentKit/security/advisories/new).
 
 If this direction is useful to you, consider starring the repository and sharing reproducible use cases. Please do not share credentials, private prompts or account material.
 

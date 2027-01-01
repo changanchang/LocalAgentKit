@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { AgentRegistry, createDemoAdapters, createDiscoveryAdapters, isLocalInferenceProviderId, type AgentAdapter, type AgentModel, type GenerationInput, type GenerationResult } from '../core/index.ts';
+import { AgentRegistry, createDemoAdapters, createDiscoveryAdapters, isLocalInferenceProviderId, type AgentAdapter, type AgentModel, type GenerationResult } from '../core/index.ts';
+import { GenerationPolicyError, isAuthorizedRoute, prepareGenerationParameters, normalizeTerminal, validateTextPiece } from '../core/generation-policy.ts';
 import { ChatRequestError, parseChatRequest, fitUtf8Prefix } from './chat-request.ts';
 import { parseResponsesRequest } from './responses-request.ts';
 import { ResponsesOutput, createResponseObject, formatResponseEvent, type ResponsesEvent, type ResponsesOutputOptions } from './responses-output.ts';
@@ -43,7 +44,7 @@ function errorPayload(e: ApiError) {
 function normalize(e: unknown): ApiError {
   if (e instanceof ApiError) return e;
   if(e instanceof MetadataGateError)return new ApiError(429,e.code,e.message);
-  if(e instanceof ChatRequestError)return new ApiError(e.status,e.code,e.message,e.param);
+  if(e instanceof ChatRequestError||e instanceof GenerationPolicyError)return new ApiError(e.status,e.code,e.message,e.param);
   if(e instanceof ClientKeyError)return new ApiError(['key_limit','client_concurrency_limit','client_rate_limit','client_budget_exhausted'].includes(e.code)?429:e.code==='client_key_expired'?401:400,e.code,e.message,e.code==='invalid_ttl'?'ttlSeconds':e.code==='invalid_model_id'?'modelId':e.code==='invalid_policy'?'policy':null);
   const code = typeof e === 'object' && e !== null && 'code' in e ? e.code : '';
   if (code === 'model_not_found' || code === 'invalid_model_id') return new ApiError(404,'model_not_found','Model ID not found. Select an exact ID from /v1/models.','model');
@@ -160,9 +161,7 @@ export function createGateway(options: Options = {}) {
   const clientStore=new ClientKeyStore();
   const generationByClient=new Map<string,Set<AbortController>>();
   let issuing=0;
-  const canUse=(adapter:AgentAdapter,model:AgentModel)=>model.simulated || (
-    localAdapters.get(model.agentId)===adapter&&!model.simulated&&adapter.id===model.agentId&&model.id.startsWith(model.agentId+':')
-  );
+  const canUse=(adapter:AgentAdapter,model:AgentModel)=>isAuthorizedRoute(localAdapters,adapter,model);
   const authenticate=(header:string|undefined):AuthContext=>{
     if(validKey(header,key))return {kind:'admin'};
     if(header?.startsWith('Bearer ')){
@@ -248,19 +247,7 @@ export function createGateway(options: Options = {}) {
       const {adapter,model} = await abortRace(registry.resolve(input.model,signal),signal);
       const realLocal=!model.simulated && canUse(adapter,model);
       if(!canUse(adapter,model))throw new ApiError(403,'real_agent_disabled','This real account or model is not authorized by LocalAgentKit.','model');
-      const parameters:NonNullable<GenerationInput['parameters']> = {};
-      if(input.sampling.temperature!==undefined)parameters.temperature=input.sampling.temperature;
-      if(input.sampling.top_p!==undefined)parameters.topP=input.sampling.top_p;
-      if(input.maxOutputBytes!==undefined)parameters.maxOutputTokens=input.maxOutputBytes;
-      if(input.sampling.frequency_penalty!==undefined)parameters.frequencyPenalty=input.sampling.frequency_penalty;
-      if(input.sampling.presence_penalty!==undefined)parameters.presencePenalty=input.sampling.presence_penalty;
-      if(input.sampling.seed!==undefined)parameters.seed=input.sampling.seed;
-      if(realLocal&&parameters.maxOutputTokens!==undefined&&parameters.maxOutputTokens>65536)throw new ApiError(400,'unsupported_or_invalid_parameter','Local model output token budget may not exceed 65536.',api==='responses'?'max_output_tokens':input.maxTokenParameter??'max_tokens');
-      if(realLocal&&model.agentId==='mlx'){
-        if(parameters.seed!==undefined&&parameters.temperature!==0)throw new ApiError(400,'unsupported_or_invalid_parameter','MLX-LM v2 requires explicit temperature=0 when seed is provided.','seed');
-        if(parameters.topP!==undefined&&parameters.topP<=0)throw new ApiError(400,'unsupported_or_invalid_parameter','MLX-LM v2 requires top_p > 0.','top_p');
-        if(input.messages.filter(m=>m.role==='system').length>1)throw new ApiError(400,'unsupported_or_invalid_parameter','MLX-LM v2 supports at most one system instruction message.',api==='responses'?'input':'messages');
-      }
+      const parameters=prepareGenerationParameters(input,model,api);
       res.setHeader('X-LocalAgentKit-Mode',realLocal?'local-inference':'simulated');
       if(!realLocal){
         res.setHeader('X-LocalAgentKit-Sampling','deterministic-noop');
@@ -293,19 +280,14 @@ export function createGateway(options: Options = {}) {
         assertKeyActive();
         if (n.done) {
           if(realLocal){
-            const meta=n.value;
-            if(!meta || (meta.finishReason!=='stop'&&meta.finishReason!=='length'))throw new ApiError(502,'invalid_output','Local inference did not return a valid completion reason.');
-            finishReason=meta.finishReason;
-            const count=meta.usage;
-            if(count&&Number.isSafeInteger(count.promptTokens)&&count.promptTokens>=0&&Number.isSafeInteger(count.completionTokens)&&count.completionTokens>=0&&Number.isSafeInteger(count.promptTokens+count.completionTokens)){
-              usage={prompt_tokens:count.promptTokens,completion_tokens:count.completionTokens,total_tokens:count.promptTokens+count.completionTokens};
-            }
+            const terminal=normalizeTerminal(n.value,realLocal);
+            finishReason=terminal.finishReason;
+            if(terminal.usage)usage={prompt_tokens:terminal.usage.promptTokens,completion_tokens:terminal.usage.completionTokens,total_tokens:terminal.usage.totalTokens};
           }
           break;
         }
-        if (typeof n.value !== 'string'||!n.value.isWellFormed()) throw new ApiError(502,'invalid_output','Selected adapter returned unsupported output.');
-        if (!n.value.length) continue;
-        let piece=n.value;
+        let piece=validateTextPiece(n.value);
+        if (!piece.length) continue;
         if(remainingBytes!==undefined){
           const fit=fitUtf8Prefix(piece,remainingBytes);
           piece=fit.text;remainingBytes-=fit.bytes;truncated=fit.truncated;

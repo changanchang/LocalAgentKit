@@ -4,7 +4,28 @@
 
 **내 컴퓨터의 AI 앱에서 같은 텍스트 API를 사용하세요.** OpenAI 호환 주소를 직접 설정할 수 있는 앱이라면 모의 모델로 먼저 연결을 확인한 뒤, 필요할 때 직접 관리하는 로컬 추론 서버를 연결할 수 있습니다. 첫 테스트에는 모델 다운로드나 외부 서비스의 API 키가 필요하지 않습니다.
 
-> **v0.5.0-alpha.1** · 검색 대상은 23개지만 실제 호출 가능한 모델이 23개라는 뜻은 아닙니다. PATH에서 실행 파일 이름만 확인하며 CLI를 실행하거나 로그인 상태, 사용 권한, 무료 할당량을 확인하지 않습니다. WorkBuddy, Codex 등의 구독 계정으로 답변을 생성하는 기능은 비활성화되어 있습니다.
+> **v0.6.0-alpha.1** · 검색 대상은 23개지만 실제 호출 가능한 모델이 23개라는 뜻은 아닙니다. PATH에서 실행 파일 이름만 확인하며 CLI를 실행하거나 로그인 상태, 사용 권한, 무료 할당량을 확인하지 않습니다. WorkBuddy, Codex 등의 구독 계정으로 답변을 생성하는 기능은 비활성화되어 있습니다.
+
+## 두 가지 연동 방식
+
+기존 AI 앱은 독립 HTTP 게이트웨이를 사용할 수 있습니다. Node.js / TypeScript 백엔드를 직접 개발한다면 내장형 SDK를 가져와 같은 프로세스에서 `generate` 및 `stream`을 호출할 수 있으므로 별도의 LocalAgentKit 서버가 필요하지 않습니다. 두 방식은 모델 권한 정책과 어댑터를 공유하며 공급자 구독 계정은 여전히 비활성화되어 있습니다. 호출자 인증 및 권한 부여는 호스트 앱의 책임입니다.
+
+[SDK 설치 및 코드 예제](../sdk.md)
+
+자신의 백엔드 프로젝트 디렉터리에서 공개 패키지를 설치합니다(전역 설치 불필요):
+
+```sh
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+```
+
+```js
+import { createLocalAgentKit } from "localagentkit";
+const kit = await createLocalAgentKit();
+try {
+  const out = await kit.generate({ model: "demo:echo", messages: [{ role: "user", content: "Hello" }] });
+  console.log(out.text); // [Demo: demo] Echo: Hello
+} finally { await kit.close(); }
+```
 
 ## 첫 응답 받기
 

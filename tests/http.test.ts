@@ -181,7 +181,7 @@ test('multibyte first output constrained by tiny simulated byte budget finishes 
 test('runtime diagnostics are in-memory aggregate counts, not message or credit logs',async(t)=>{
   const f=await fixture();t.after(()=>f.gateway.close());
   const initial=(await (await f.get('/api/status')).json()).runtime;
-  assert.equal(initial.version,'0.5.0-alpha.1');assert.equal(initial.requests.accepted,0);
+  assert.equal(initial.version,'0.6.0-alpha.1');assert.equal(initial.requests.accepted,0);
   assert.equal((await f.post(payload())).status,200);
   assert.equal((await f.post(payload('demo:empty'))).status,502);
   const status=await (await f.get('/api/status')).json();

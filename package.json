@@ -1,9 +1,9 @@
 {
   "name": "localagentkit",
-  "version": "0.5.0-alpha.1",
+  "version": "0.6.0-alpha.1",
   "private": true,
   "type": "module",
-  "description": "Local-first, permission-aware OpenAI-compatible agent gateway (alpha)",
+  "description": "Local-first AI Agent toolkit: OpenAI-compatible text gateway and embeddable Node.js/TypeScript SDK (alpha)",
   "engines": {
     "node": ">=22.18.0"
   },
@@ -12,8 +12,10 @@
     "test": "node scripts/test.mjs",
     "check": "node --check src/main.ts && node --check src/http/server.ts && node --check public/app.js",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run check && npm run docs:check && npm test",
-    "docs:check": "node scripts/check-docs.mjs"
+    "verify": "npm run typecheck && npm run check && npm run docs:check && npm test && npm run build:sdk && npm run check:package",
+    "docs:check": "node scripts/check-docs.mjs",
+    "build:sdk": "tsc -p tsconfig.sdk.json",
+    "check:package": "node scripts/test-sdk-package.mjs"
   },
   "license": "Apache-2.0",
   "devDependencies": {
@@ -46,7 +48,10 @@
     "NOTICE",
     "docs/usage.md",
     "docs/i18n/",
-    "docs/roadmap.md"
+    "docs/roadmap.md",
+    "dist/",
+    "tsconfig.sdk.json",
+    "docs/sdk.md"
   ],
   "repository": {
     "type": "git",
@@ -55,5 +60,12 @@
   "homepage": "https://github.com/changanchang/LocalAgentKit",
   "bugs": {
     "url": "https://github.com/changanchang/LocalAgentKit/issues"
-  }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/sdk.d.ts",
+      "import": "./dist/sdk.js"
+    }
+  },
+  "types": "./dist/sdk.d.ts"
 }

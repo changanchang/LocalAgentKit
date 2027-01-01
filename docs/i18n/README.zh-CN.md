@@ -4,7 +4,28 @@
 
 **把你的 AI 应用接到一个本机文本 API。** 只要应用能设置 OpenAI 兼容地址，就能先用模拟模型检查连接，再按需接入自己管理的本地推理服务。第一次运行不需要下载模型，也不用厂商 API 密钥。
 
-> **v0.5.0-alpha.1** · 23 个是 PATH 中的候选检测项，不是 23 个已接通的模型。检测不会运行 CLI，不验证登录、额度或会员权益。WorkBuddy、Codex 等订阅账号目前不能用于生成。
+> **v0.6.0-alpha.1** · 23 个是 PATH 中的候选检测项，不是 23 个已接通的模型。检测不会运行 CLI，不验证登录、额度或会员权益。WorkBuddy、Codex 等订阅账号目前不能用于生成。
+
+## 两种接入模式
+
+已安装的 AI 应用可以使用独立 HTTP 网关；如果你在开发 Node.js / TypeScript 后端，也可以直接导入嵌入式 SDK，在同一个进程中调用 `generate` 和 `stream`，无需单独启动 LocalAgentKit 服务。SDK 和网关共用模型授权及适配器，真实会员账号仍未开放；宿主应用需要自行负责认证和权限控制。
+
+[查看 SDK 安装与代码示例](../sdk.md)
+
+在自己的后端项目目录中安装发布包（不需要全局安装）：
+
+```sh
+npm install --ignore-scripts https://github.com/changanchang/LocalAgentKit/releases/download/v0.6.0-alpha.1/localagentkit-0.6.0-alpha.1.tgz
+```
+
+```js
+import { createLocalAgentKit } from "localagentkit";
+const kit = await createLocalAgentKit();
+try {
+  const out = await kit.generate({ model: "demo:echo", messages: [{ role: "user", content: "Hello" }] });
+  console.log(out.text); // [Demo: demo] Echo: Hello
+} finally { await kit.close(); }
+```
 
 ## 快速开始
 
